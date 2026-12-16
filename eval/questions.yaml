@@ -1,0 +1,84 @@
+# 10 comparison questions, run against both vector RAG and GraphRAG.
+# Expected answers were computed from corpus/org.yaml (checked by corpus/verify.py).
+# key_facts: every string must appear in a correct answer (case-insensitive). Used for automatic scoring.
+# expected_winner is a hypothesis written before the build. The evaluation tests it.
+
+- id: g1
+  category: graph
+  question: Which projects use the tool that caused the March 2026 payout delay?
+  expected_answer: The delay was caused by Kafka. Kafka is used by Employer File Ingestion v2 and Reimbursement Approval Automation.
+  key_facts: [Kafka, Employer File Ingestion v2, Reimbursement Approval Automation]
+  expected_winner: graph
+  why: Two hops (incident → tool → projects) across three documents.
+
+- id: g2
+  category: graph
+  question: Which decisions did Marcus Hale approve, and for which projects?
+  expected_answer: ADR-012 (Payout Ledger Rewrite), ADR-018 (Observability Migration) and ADR-021 (SOC 2 Type II Audit 2026).
+  key_facts: [ADR-012, ADR-018, ADR-021]
+  expected_winner: graph
+  why: Spread over three documents; ADR-012's approver appears only in the meeting notes.
+
+- id: g3
+  category: graph
+  question: Who manages the teams that own the services affected by incidents in 2026?
+  expected_answer: Maya Chen (Payments, payout-service), Sam Whitaker (Integrations, file-ingest and approval-engine) and Tom Reilly (Member Experience, member-web).
+  key_facts: [Maya Chen, Sam Whitaker, Tom Reilly]
+  expected_winner: graph
+  why: Three hops (incidents → services → teams → managers) across six documents.
+
+- id: g4
+  category: graph
+  question: Who worked on the 2026 SOC 2 audit and also on a project that uses Kafka?
+  expected_answer: Elena Petrova. She worked on the SOC 2 Type II Audit 2026 and led Employer File Ingestion v2, which uses Kafka.
+  key_facts: [Elena Petrova]
+  expected_winner: graph
+  why: Intersection of two sets of people; vector search returns passages, not sets.
+
+- id: v1
+  category: vector
+  question: Why did the team choose PostgreSQL over DynamoDB for the payout ledger?
+  expected_answer: The ledger needs double-entry bookkeeping with multi-row transactions and balance constraints, which DynamoDB's limited transactions don't support well, and PostgreSQL allows reporting in plain SQL instead of a separate export.
+  key_facts: [transaction, SQL]
+  expected_winner: vector
+  why: The reasons are prose in ADR-012; the graph only records CHOSE and REJECTED.
+
+- id: v2
+  category: vector
+  question: What caused the July 2026 dashboard outage, and what follow-ups were agreed?
+  expected_answer: A Terraform change was applied to production from a two-day-old plan that removed a load balancer listener rule. Follow-ups were applying only plans created in the same pipeline run, a second reviewer for load balancer changes, and a synthetic sign-in check.
+  key_facts: [Terraform, plan, second reviewer]
+  expected_winner: vector
+  why: The graph has the cause but not the explanation or the follow-ups.
+
+- id: v3
+  category: vector
+  question: What problem was the Employer File Ingestion v2 project meant to solve?
+  expected_answer: The nightly cron script failed silently, needed manual reruns, let one bad row block a whole file, and made new employer formats take about three weeks to onboard.
+  key_facts: [cron]
+  expected_winner: vector
+  why: A description in one document's prose.
+
+- id: b1
+  category: both
+  question: Who worked on the most recent SOC 2 audit, and what tools did it use?
+  expected_answer: Rachel Adams (lead), Maya Chen, Elena Petrova and Nora Lindqvist; it used Vanta, Terraform and Grafana.
+  key_facts: [Rachel Adams, Maya Chen, Elena Petrova, Nora Lindqvist, Vanta, Terraform, Grafana]
+  expected_winner: tie
+  why: The handout's own example. One document has it all, and so does one node's neighborhood. "Most recent" must pick 2026 over 2025.
+
+- id: b2
+  category: both
+  question: Who leads the Observability Migration?
+  expected_answer: Dev Patel.
+  key_facts: [Dev Patel]
+  expected_winner: tie
+  why: One fact, stated directly.
+
+- id: b3
+  category: both
+  question: Who was the incident commander for the May 2026 employer file incident?
+  expected_answer: Jordan Brooks.
+  key_facts: [Jordan Brooks]
+  expected_winner: tie
+  why: One fact, stated directly.

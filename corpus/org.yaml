@@ -1,0 +1,251 @@
+# Ground truth for the Copperline knowledge graph.
+# Copperline is a FICTIONAL mid-size company that runs employer-sponsored
+# education and wellness reimbursement programs. Every person, team, project,
+# decision and incident here is invented. Tool names are real public products.
+#
+# The graph is built directly from this file. The documents in corpus/docs/
+# describe the same facts in prose. Each edge names the document that states it.
+
+company:
+  name: Copperline
+  description: Runs education and wellness reimbursement programs that employers offer their employees.
+
+nodes:
+  # ---------- people ----------
+  - {id: marcus_hale,    type: Person, name: Marcus Hale,    title: VP of Engineering}
+  - {id: rachel_adams,   type: Person, name: Rachel Adams,   title: Compliance Lead}
+  - {id: aisha_bello,    type: Person, name: Aisha Bello,    title: Product Manager}
+  - {id: maya_chen,      type: Person, name: Maya Chen,      title: Engineering Manager}
+  - {id: luis_ortega,    type: Person, name: Luis Ortega,    title: Senior Software Engineer}
+  - {id: priya_nair,     type: Person, name: Priya Nair,     title: Software Engineer}
+  - {id: sam_whitaker,   type: Person, name: Sam Whitaker,   title: Engineering Manager}
+  - {id: elena_petrova,  type: Person, name: Elena Petrova,  title: Staff Software Engineer}
+  - {id: jordan_brooks,  type: Person, name: Jordan Brooks,  title: Software Engineer}
+  - {id: tom_reilly,     type: Person, name: Tom Reilly,     title: Engineering Manager}
+  - {id: grace_kim,      type: Person, name: Grace Kim,      title: Senior Software Engineer}
+  - {id: dev_patel,      type: Person, name: Dev Patel,      title: Platform Lead}
+  - {id: nora_lindqvist, type: Person, name: Nora Lindqvist, title: Site Reliability Engineer}
+
+  # ---------- teams ----------
+  - {id: team_payments,     type: Team, name: Payments,          aliases: [Payments team]}
+  - {id: team_integrations, type: Team, name: Integrations,      aliases: [Integrations team]}
+  - {id: team_member_exp,   type: Team, name: Member Experience, aliases: [Member Experience team, MX]}
+  - {id: team_platform,     type: Team, name: Platform,          aliases: [Platform team]}
+
+  # ---------- services ----------
+  - {id: svc_payout,   type: Service, name: payout-service,  description: Sends reimbursement payouts to members and education providers.}
+  - {id: svc_ingest,   type: Service, name: file-ingest,     description: Loads employer eligibility files.}
+  - {id: svc_approval, type: Service, name: approval-engine, description: Decides whether a reimbursement request is approved.}
+  - {id: svc_web,      type: Service, name: member-web,      description: The member-facing web app.}
+
+  # ---------- tools ----------
+  - {id: tool_postgres,  type: Tool, name: PostgreSQL, aliases: [Postgres]}
+  - {id: tool_dynamodb,  type: Tool, name: DynamoDB}
+  - {id: tool_kafka,     type: Tool, name: Kafka}
+  - {id: tool_airflow,   type: Tool, name: Airflow}
+  - {id: tool_terraform, type: Tool, name: Terraform}
+  - {id: tool_grafana,   type: Tool, name: Grafana}
+  - {id: tool_datadog,   type: Tool, name: Datadog}
+  - {id: tool_vanta,     type: Tool, name: Vanta}
+  - {id: tool_react,     type: Tool, name: React}
+
+  # ---------- projects ----------
+  - {id: proj_ledger,     type: Project, name: Payout Ledger Rewrite,              period: 2026-01 to 2026-06, status: complete}
+  - {id: proj_ingest_v2,  type: Project, name: Employer File Ingestion v2,         period: 2026-02 to 2026-08, status: complete}
+  - {id: proj_approval,   type: Project, name: Reimbursement Approval Automation,  period: 2026-03 to 2026-10, status: complete}
+  - {id: proj_dashboard,  type: Project, name: Member Dashboard Redesign,          period: 2026-04 to 2026-09, status: complete}
+  - {id: proj_observ,     type: Project, name: Observability Migration,            period: 2026-04 to 2026-11, status: in progress}
+  - {id: proj_soc2_2025,  type: Project, name: SOC 2 Type I Audit 2025,            period: 2025-05 to 2025-09, status: complete, aliases: [2025 SOC 2 audit]}
+  - {id: proj_soc2_2026,  type: Project, name: SOC 2 Type II Audit 2026,           period: 2026-06 to 2026-11, status: complete, aliases: [2026 SOC 2 audit, last compliance audit]}
+
+  # ---------- decisions ----------
+  - {id: adr_012, type: Decision, name: "ADR-012: PostgreSQL for the payout ledger",            date: 2026-02-10}
+  - {id: adr_015, type: Decision, name: "ADR-015: Airflow for employer file orchestration",      date: 2026-03-04}
+  - {id: adr_018, type: Decision, name: "ADR-018: Move observability from Datadog to Grafana",   date: 2026-04-22}
+  - {id: adr_020, type: Decision, name: "ADR-020: Dual approval for payouts over $5,000",        date: 2026-07-15}
+  - {id: adr_021, type: Decision, name: "ADR-021: Vanta for SOC 2 evidence collection",         date: 2026-06-03}
+  - {id: adr_023, type: Decision, name: "ADR-023: Publish approval events on Kafka",             date: 2026-04-08}
+
+  # ---------- incidents ----------
+  - {id: inc_0314, type: Incident, name: March 2026 payout delay,        date: 2026-03-14, severity: SEV-2, aliases: [INC-2026-0314]}
+  - {id: inc_0502, type: Incident, name: May 2026 employer file rejection, date: 2026-05-02, severity: SEV-3, aliases: [INC-2026-0502]}
+  - {id: inc_0721, type: Incident, name: July 2026 dashboard outage,     date: 2026-07-21, severity: SEV-1, aliases: [INC-2026-0721]}
+
+  # ---------- documents ----------
+  - {id: doc_team_payments,     type: Document, name: team_payments.md}
+  - {id: doc_team_integrations, type: Document, name: team_integrations.md}
+  - {id: doc_team_member_exp,   type: Document, name: team_member_experience.md}
+  - {id: doc_team_platform,     type: Document, name: team_platform.md}
+  - {id: doc_proj_ledger,       type: Document, name: project_payout_ledger_rewrite.md}
+  - {id: doc_proj_ingest_v2,    type: Document, name: project_employer_file_ingestion_v2.md}
+  - {id: doc_proj_approval,     type: Document, name: project_reimbursement_approval_automation.md}
+  - {id: doc_proj_dashboard,    type: Document, name: project_member_dashboard_redesign.md}
+  - {id: doc_proj_observ,       type: Document, name: project_observability_migration.md}
+  - {id: doc_proj_soc2_2025,    type: Document, name: project_soc2_type1_2025.md}
+  - {id: doc_proj_soc2_2026,    type: Document, name: project_soc2_type2_2026.md}
+  - {id: doc_adr_012,           type: Document, name: adr_012_postgresql_payout_ledger.md}
+  - {id: doc_adr_015,           type: Document, name: adr_015_airflow_file_orchestration.md}
+  - {id: doc_adr_018,           type: Document, name: adr_018_datadog_to_grafana.md}
+  - {id: doc_adr_020,           type: Document, name: adr_020_dual_approval.md}
+  - {id: doc_adr_021,           type: Document, name: adr_021_vanta.md}
+  - {id: doc_adr_023,           type: Document, name: adr_023_kafka_approval_events.md}
+  - {id: doc_inc_0314,          type: Document, name: incident_2026_03_14_payout_delay.md}
+  - {id: doc_inc_0502,          type: Document, name: incident_2026_05_02_file_rejection.md}
+  - {id: doc_inc_0721,          type: Document, name: incident_2026_07_21_dashboard_outage.md}
+  - {id: doc_arch_review,       type: Document, name: meeting_2026_02_10_architecture_review.md}
+
+# [source, RELATION, target, {properties}, document that states it]
+edges:
+  # ---------- team membership ----------
+  - [maya_chen,      MANAGES,   team_payments,     {}, team_payments.md]
+  - [luis_ortega,    MEMBER_OF, team_payments,     {}, team_payments.md]
+  - [priya_nair,     MEMBER_OF, team_payments,     {}, team_payments.md]
+  - [sam_whitaker,   MANAGES,   team_integrations, {}, team_integrations.md]
+  - [elena_petrova,  MEMBER_OF, team_integrations, {}, team_integrations.md]
+  - [jordan_brooks,  MEMBER_OF, team_integrations, {}, team_integrations.md]
+  - [tom_reilly,     MANAGES,   team_member_exp,   {}, team_member_experience.md]
+  - [grace_kim,      MEMBER_OF, team_member_exp,   {}, team_member_experience.md]
+  - [dev_patel,      MANAGES,   team_platform,     {}, team_platform.md]
+  - [nora_lindqvist, MEMBER_OF, team_platform,     {}, team_platform.md]
+  - [aisha_bello,    SUPPORTS,  team_payments,     {role: product manager}, team_payments.md]
+  - [aisha_bello,    SUPPORTS,  team_integrations, {role: product manager}, team_integrations.md]
+
+  # ---------- service ownership and tools ----------
+  - [team_payments,     OWNS, svc_payout,   {}, team_payments.md]
+  - [team_integrations, OWNS, svc_ingest,   {}, team_integrations.md]
+  - [team_integrations, OWNS, svc_approval, {}, team_integrations.md]
+  - [team_member_exp,   OWNS, svc_web,      {}, team_member_experience.md]
+  - [svc_payout,   USES, tool_postgres,  {}, team_payments.md]
+  - [svc_ingest,   USES, tool_airflow,   {}, team_integrations.md]
+  - [svc_ingest,   USES, tool_kafka,     {}, team_integrations.md]
+  - [svc_approval, USES, tool_kafka,     {}, team_integrations.md]
+  - [svc_web,      USES, tool_react,     {}, team_member_experience.md]
+  - [svc_approval, SENDS_EVENTS_TO, svc_payout, {}, project_reimbursement_approval_automation.md]
+
+  # ---------- projects: owner team, lead, people, tools, services ----------
+  - [team_payments, RUNS, proj_ledger, {}, project_payout_ledger_rewrite.md]
+  - [luis_ortega,   LEADS,    proj_ledger, {}, project_payout_ledger_rewrite.md]
+  - [maya_chen,     WORKS_ON, proj_ledger, {}, project_payout_ledger_rewrite.md]
+  - [priya_nair,    WORKS_ON, proj_ledger, {}, project_payout_ledger_rewrite.md]
+  - [proj_ledger,   USES,     tool_postgres, {}, project_payout_ledger_rewrite.md]
+  - [proj_ledger,   USES,     tool_terraform, {}, project_payout_ledger_rewrite.md]
+  - [proj_ledger,   CHANGES,  svc_payout, {}, project_payout_ledger_rewrite.md]
+
+  - [team_integrations, RUNS, proj_ingest_v2, {}, project_employer_file_ingestion_v2.md]
+  - [elena_petrova,  LEADS,    proj_ingest_v2, {}, project_employer_file_ingestion_v2.md]
+  - [jordan_brooks,  WORKS_ON, proj_ingest_v2, {}, project_employer_file_ingestion_v2.md]
+  - [aisha_bello,    WORKS_ON, proj_ingest_v2, {}, project_employer_file_ingestion_v2.md]
+  - [proj_ingest_v2, USES,     tool_airflow, {}, project_employer_file_ingestion_v2.md]
+  - [proj_ingest_v2, USES,     tool_kafka,   {}, project_employer_file_ingestion_v2.md]
+  - [proj_ingest_v2, CHANGES,  svc_ingest,   {}, project_employer_file_ingestion_v2.md]
+
+  - [team_integrations, RUNS, proj_approval, {}, project_reimbursement_approval_automation.md]
+  - [jordan_brooks,  LEADS,    proj_approval, {}, project_reimbursement_approval_automation.md]
+  - [priya_nair,     WORKS_ON, proj_approval, {}, project_reimbursement_approval_automation.md]
+  - [aisha_bello,    WORKS_ON, proj_approval, {}, project_reimbursement_approval_automation.md]
+  - [proj_approval,  USES,     tool_kafka,    {}, project_reimbursement_approval_automation.md]
+  - [proj_approval,  USES,     tool_postgres, {}, project_reimbursement_approval_automation.md]
+  - [proj_approval,  CHANGES,  svc_approval,  {}, project_reimbursement_approval_automation.md]
+  - [proj_approval,  CHANGES,  svc_payout,    {}, project_reimbursement_approval_automation.md]
+
+  - [team_member_exp, RUNS, proj_dashboard, {}, project_member_dashboard_redesign.md]
+  - [grace_kim,      LEADS,    proj_dashboard, {}, project_member_dashboard_redesign.md]
+  - [tom_reilly,     WORKS_ON, proj_dashboard, {}, project_member_dashboard_redesign.md]
+  - [proj_dashboard, USES,     tool_react,     {}, project_member_dashboard_redesign.md]
+  - [proj_dashboard, USES,     tool_terraform, {}, project_member_dashboard_redesign.md]
+  - [proj_dashboard, CHANGES,  svc_web,        {}, project_member_dashboard_redesign.md]
+
+  - [team_platform,  RUNS, proj_observ, {}, project_observability_migration.md]
+  - [dev_patel,      LEADS,    proj_observ, {}, project_observability_migration.md]
+  - [nora_lindqvist, WORKS_ON, proj_observ, {}, project_observability_migration.md]
+  - [proj_observ,    USES,     tool_grafana,   {}, project_observability_migration.md]
+  - [proj_observ,    USES,     tool_terraform, {}, project_observability_migration.md]
+  - [proj_observ,    REPLACES, tool_datadog,   {}, project_observability_migration.md]
+
+  - [rachel_adams,   LEADS,    proj_soc2_2025, {}, project_soc2_type1_2025.md]
+  - [luis_ortega,    WORKS_ON, proj_soc2_2025, {}, project_soc2_type1_2025.md]
+  - [dev_patel,      WORKS_ON, proj_soc2_2025, {}, project_soc2_type1_2025.md]
+  - [proj_soc2_2025, USES,     tool_vanta,     {}, project_soc2_type1_2025.md]
+  - [proj_soc2_2025, USES,     tool_datadog,   {}, project_soc2_type1_2025.md]
+
+  - [rachel_adams,   LEADS,    proj_soc2_2026, {}, project_soc2_type2_2026.md]
+  - [maya_chen,      WORKS_ON, proj_soc2_2026, {}, project_soc2_type2_2026.md]
+  - [elena_petrova,  WORKS_ON, proj_soc2_2026, {}, project_soc2_type2_2026.md]
+  - [nora_lindqvist, WORKS_ON, proj_soc2_2026, {}, project_soc2_type2_2026.md]
+  - [proj_soc2_2026, USES,     tool_vanta,     {}, project_soc2_type2_2026.md]
+  - [proj_soc2_2026, USES,     tool_terraform, {}, project_soc2_type2_2026.md]
+  - [proj_soc2_2026, USES,     tool_grafana,   {}, project_soc2_type2_2026.md]
+
+  # ---------- decisions ----------
+  - [luis_ortega,  PROPOSED, adr_012, {}, adr_012_postgresql_payout_ledger.md]
+  - [marcus_hale,  APPROVED, adr_012, {}, meeting_2026_02_10_architecture_review.md]
+  - [adr_012, FOR_PROJECT, proj_ledger,   {}, adr_012_postgresql_payout_ledger.md]
+  - [adr_012, CHOSE,       tool_postgres, {}, adr_012_postgresql_payout_ledger.md]
+  - [adr_012, REJECTED,    tool_dynamodb, {}, adr_012_postgresql_payout_ledger.md]
+
+  - [elena_petrova, PROPOSED, adr_015, {}, adr_015_airflow_file_orchestration.md]
+  - [sam_whitaker,  APPROVED, adr_015, {}, adr_015_airflow_file_orchestration.md]
+  - [adr_015, FOR_PROJECT, proj_ingest_v2, {}, adr_015_airflow_file_orchestration.md]
+  - [adr_015, CHOSE,       tool_airflow,   {}, adr_015_airflow_file_orchestration.md]
+
+  - [dev_patel,   PROPOSED, adr_018, {}, adr_018_datadog_to_grafana.md]
+  - [marcus_hale, APPROVED, adr_018, {}, adr_018_datadog_to_grafana.md]
+  - [adr_018, FOR_PROJECT, proj_observ,  {}, adr_018_datadog_to_grafana.md]
+  - [adr_018, CHOSE,       tool_grafana, {}, adr_018_datadog_to_grafana.md]
+  - [adr_018, REJECTED,    tool_datadog, {}, adr_018_datadog_to_grafana.md]
+
+  - [aisha_bello,  PROPOSED, adr_020, {}, adr_020_dual_approval.md]
+  - [rachel_adams, APPROVED, adr_020, {}, adr_020_dual_approval.md]
+  - [maya_chen,    APPROVED, adr_020, {}, adr_020_dual_approval.md]
+  - [adr_020, FOR_PROJECT, proj_approval,  {}, adr_020_dual_approval.md]
+  - [adr_020, RESULTED_FROM, proj_soc2_2026, {}, adr_020_dual_approval.md]
+
+  - [rachel_adams, PROPOSED, adr_021, {}, adr_021_vanta.md]
+  - [marcus_hale,  APPROVED, adr_021, {}, adr_021_vanta.md]
+  - [adr_021, FOR_PROJECT, proj_soc2_2026, {}, adr_021_vanta.md]
+  - [adr_021, CHOSE,       tool_vanta,     {}, adr_021_vanta.md]
+
+  - [jordan_brooks, PROPOSED, adr_023, {}, adr_023_kafka_approval_events.md]
+  - [sam_whitaker,  APPROVED, adr_023, {}, adr_023_kafka_approval_events.md]
+  - [adr_023, FOR_PROJECT, proj_approval, {}, adr_023_kafka_approval_events.md]
+  - [adr_023, CHOSE,       tool_kafka,    {}, adr_023_kafka_approval_events.md]
+
+  # ---------- incidents ----------
+  - [inc_0314, AFFECTED,  svc_approval, {}, incident_2026_03_14_payout_delay.md]
+  - [inc_0314, AFFECTED,  svc_payout,   {}, incident_2026_03_14_payout_delay.md]
+  - [inc_0314, CAUSED_BY, tool_kafka,   {detail: consumer group rebalance loop}, incident_2026_03_14_payout_delay.md]
+  - [nora_lindqvist, COMMANDED, inc_0314, {}, incident_2026_03_14_payout_delay.md]
+  - [jordan_brooks,  RESPONDED_TO, inc_0314, {}, incident_2026_03_14_payout_delay.md]
+
+  - [inc_0502, AFFECTED,  svc_ingest,   {}, incident_2026_05_02_file_rejection.md]
+  - [inc_0502, CAUSED_BY, tool_airflow, {detail: schema check task skipped after a DAG change}, incident_2026_05_02_file_rejection.md]
+  - [jordan_brooks, COMMANDED,    inc_0502, {}, incident_2026_05_02_file_rejection.md]
+  - [elena_petrova, RESPONDED_TO, inc_0502, {}, incident_2026_05_02_file_rejection.md]
+
+  - [inc_0721, AFFECTED,  svc_web,        {}, incident_2026_07_21_dashboard_outage.md]
+  - [inc_0721, CAUSED_BY, tool_terraform, {detail: load balancer change applied to production from a stale plan}, incident_2026_07_21_dashboard_outage.md]
+  - [grace_kim,      COMMANDED,    inc_0721, {}, incident_2026_07_21_dashboard_outage.md]
+  - [nora_lindqvist, RESPONDED_TO, inc_0721, {}, incident_2026_07_21_dashboard_outage.md]
+
+  # ---------- documents describe entities ----------
+  - [doc_team_payments,     DESCRIBES, team_payments,     {}, team_payments.md]
+  - [doc_team_integrations, DESCRIBES, team_integrations, {}, team_integrations.md]
+  - [doc_team_member_exp,   DESCRIBES, team_member_exp,   {}, team_member_experience.md]
+  - [doc_team_platform,     DESCRIBES, team_platform,     {}, team_platform.md]
+  - [doc_proj_ledger,       DESCRIBES, proj_ledger,       {}, project_payout_ledger_rewrite.md]
+  - [doc_proj_ingest_v2,    DESCRIBES, proj_ingest_v2,    {}, project_employer_file_ingestion_v2.md]
+  - [doc_proj_approval,     DESCRIBES, proj_approval,     {}, project_reimbursement_approval_automation.md]
+  - [doc_proj_dashboard,    DESCRIBES, proj_dashboard,    {}, project_member_dashboard_redesign.md]
+  - [doc_proj_observ,       DESCRIBES, proj_observ,       {}, project_observability_migration.md]
+  - [doc_proj_soc2_2025,    DESCRIBES, proj_soc2_2025,    {}, project_soc2_type1_2025.md]
+  - [doc_proj_soc2_2026,    DESCRIBES, proj_soc2_2026,    {}, project_soc2_type2_2026.md]
+  - [doc_adr_012,           DESCRIBES, adr_012,           {}, adr_012_postgresql_payout_ledger.md]
+  - [doc_adr_015,           DESCRIBES, adr_015,           {}, adr_015_airflow_file_orchestration.md]
+  - [doc_adr_018,           DESCRIBES, adr_018,           {}, adr_018_datadog_to_grafana.md]
+  - [doc_adr_020,           DESCRIBES, adr_020,           {}, adr_020_dual_approval.md]
+  - [doc_adr_021,           DESCRIBES, adr_021,           {}, adr_021_vanta.md]
+  - [doc_adr_023,           DESCRIBES, adr_023,           {}, adr_023_kafka_approval_events.md]
+  - [doc_inc_0314,          DESCRIBES, inc_0314,          {}, incident_2026_03_14_payout_delay.md]
+  - [doc_inc_0502,          DESCRIBES, inc_0502,          {}, incident_2026_05_02_file_rejection.md]
+  - [doc_inc_0721,          DESCRIBES, inc_0721,          {}, incident_2026_07_21_dashboard_outage.md]
+  - [doc_arch_review,       DESCRIBES, adr_012,           {}, meeting_2026_02_10_architecture_review.md]
