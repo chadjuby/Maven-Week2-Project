@@ -154,6 +154,7 @@ The summary reports, for each system and each group: accuracy, faithfulness, ret
 │   ├── ingest.py           # documents → chunks → Chroma; CLI: uv run python -m rag.ingest
 │   ├── retrieval.py        # prefixed embeddings, index model check, hybrid retriever
 │   ├── graph_store.py      # org.yaml → NetworkX; entity catalog; k-hop expansion; serialization
+│   ├── llm.py              # chat model factory, relevance and citation parsing, FlowError
 │   ├── vector_flow.py      # LangGraph flow for vector RAG
 │   ├── graph_flow.py       # LangGraph flow for GraphRAG
 │   └── prompts.py          # all prompts in one place
