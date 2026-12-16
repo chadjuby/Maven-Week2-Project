@@ -157,6 +157,8 @@ The summary reports, for each system and each group: accuracy, faithfulness, ret
 │   ├── llm.py              # chat model factory, relevance and citation parsing, FlowError
 │   ├── vector_flow.py      # LangGraph flow for vector RAG
 │   ├── graph_flow.py       # LangGraph flow for GraphRAG
+│   ├── runtime.py          # builds the flows, runs the selected systems, readable errors
+│   ├── viz.py              # Plotly figure for the subgraph
 │   └── prompts.py          # all prompts in one place
 ├── eval/
 │   ├── questions.yaml
