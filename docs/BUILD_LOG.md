@@ -41,3 +41,24 @@ Claude Code appends one entry per milestone (see CLAUDE.md).
 - Run `uv run python corpus/verify.py corpus` and `uv run pytest`.
 - Skim the serialized output for `inc_0314` (print `gs.serialize(g, gs.expand(g, ["inc_0314"]))`) and confirm the lines read well for an LLM.
 - Edge properties are written as `[key=value]` after the edge. SPEC section 8 shows no properties on its sample line, so this is my addition. Say if you want a different form.
+
+## Milestone 3: vector ingest and hybrid retrieval
+
+**Built**
+- Dependencies: `langchain-core`, `langchain-text-splitters`, `langchain-community`, `langchain-chroma`, `langchain-ollama`, `langchain-classic`, `rank_bm25`.
+- `rag/ingest.py`: loads the 21 documents, splits on `#`/`##` headings, then to at most 2000 characters with 200 overlap. Each chunk keeps `source`, `section` and `title`. Rebuilds Chroma from scratch, writes `data/chunks.json` and `data/index_meta.json` (embedding model name, document and chunk counts), and prints vector and graph counts. Embedding failures become a readable `IngestError`, and a failed run leaves no partial index.
+- `rag/retrieval.py`: `PrefixedEmbeddings` (`search_document: ` / `search_query: ` on embedding input only), `check_index` (blocks on a missing index or a different embedding model), and `build_hybrid_retriever` (BM25 + Chroma, 0.5 / 0.5, top 5).
+- `tests/fakes.py`, `tests/test_ingest.py`, `tests/test_retrieval.py`: 13 new tests, 37 in total, all with fake embeddings.
+- Live run: `uv run python -m rag.ingest` gave 21 documents, 94 chunks, 67 nodes, 129 edges in about 6 seconds.
+
+**What went wrong**
+- `EnsembleRetriever` returns up to 10 merged results (5 from each side), not 5. Added a small `HybridRetriever` wrapper that truncates to the top 5.
+- `BM25Retriever` comes from `langchain-community`, which prints a sunset deprecation warning on import. It works; replacing it is a later cleanup, not needed now.
+
+**What changed**
+- SPEC section 11: added `rag/retrieval.py` to the layout. Keeping the retrieval code out of `ingest.py` lets the app import it without pulling in the ingest CLI.
+- Token limits are approximated as characters (about 4 per token) to avoid tiktoken's network download. At 84 to 200 words per document, the cap almost never triggers: 94 chunks come from 21 documents.
+
+**Check by hand**
+- Live retrieval for the ADR-012 "why" question ranks `adr_012...#Decision` first. An out-of-scope question (stock price) still returns 5 unrelated passages. That is expected: refusing is the relevance check's job in milestone 4.
+- `data/` is git-ignored, so the index is not committed.

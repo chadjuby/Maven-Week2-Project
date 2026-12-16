@@ -3,9 +3,16 @@ name = "org-knowledge-rag"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "langchain-chroma>=1.2.0",
+    "langchain-classic>=1.1.0",
+    "langchain-community>=0.4.2",
+    "langchain-core>=1.9.5",
+    "langchain-ollama>=1.2.0",
+    "langchain-text-splitters>=1.2.0",
     "networkx>=3.7",
     "python-dotenv>=1.2.4",
     "pyyaml>=6.0.5",
+    "rank-bm25>=0.2.2",
     "streamlit>=1.68.0",
 ]
 
