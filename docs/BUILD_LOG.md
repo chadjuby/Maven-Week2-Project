@@ -90,3 +90,31 @@ Claude Code appends one entry per milestone (see CLAUDE.md).
 **Check by hand**
 - Read the graph answer for g1. It also added a "for context" remark after the facts; check it stays grounded in the listed facts.
 - Try a few questions of your own once milestone 5 gives you the UI.
+
+## Milestone 5: Streamlit page with side-by-side answers and the Graph tab
+
+**Built**
+- `uv add plotly`.
+- `app.py`: question box, Vector / Graph / Both radio (default Both), Ask button (Enter submits). Answers and Graph in two tabs. Each answer shows its text, verified citations, a note for citations not found in what was retrieved, the time taken, and a "What was retrieved" expander (passages for vector; linked entities, how they were linked and the serialized subgraph for graph). Refusals show as a warning with a short note. Sidebar: document, chunk, node and edge counts, chat and embedding model names, and a Rebuild button. Results live in `st.session_state`, so switching tabs does not re-run the models.
+- `rag/runtime.py`: `build_systems`, `run_systems` (Both mode runs the two flows in parallel threads; one failing does not hide the other), `readable_error`, `rebuild_index`.
+- `rag/viz.py`: Plotly figure with a seeded spring layout, nodes colored by type (Okabe-Ito colorblind-safe palette), linked entities drawn larger with a dark outline, and the relation and direction on hover.
+- `tests/test_viz.py`, `tests/test_runtime.py`, `tests/test_app.py` (Streamlit `AppTest` with fakes). 94 tests pass, none call a model.
+
+**What went wrong**
+- Two test bugs: `AppTest.from_file("app.py")` resolves relative to the test file, so the tests now use an absolute path; and a 2-hop subgraph of `inc_0314` contains other incidents, so my size assertion now checks the named node.
+- Streamlit renders `$...$` as LaTeX, which would mangle dollar amounts such as "$5,000" in answers. Answers are escaped before display, with a test.
+
+**What changed**
+- SPEC section 11: added `rag/runtime.py` and `rag/viz.py` to the layout.
+- Plotly chosen over pyvis (your decision). Nodes can't be dragged; hovering shows each relationship.
+- I took your "Use Plotly" as a go-ahead on the plan's other defaults (two new modules, parallel Both mode, live check). Say if you wanted to be asked first.
+
+**Live check (real endpoints, via AppTest)**
+- g1, Both mode: two columns. Vector refused (1.7 s); GraphRAG answered (5.5 s). The Graph tab drew a 19-node, 36-edge subgraph. No exceptions or error messages.
+- Stock price, Both mode: both refused (0.7 s each); the Graph tab drew nothing and said no entities were linked.
+- `streamlit run app.py` starts headless and serves HTTP 200 with no traceback in the log.
+
+**Check by hand (I cannot see a browser)**
+- Run `uv run streamlit run app.py`, ask g1 in Both mode, and open the Graph tab. Check that the labels are readable, the colors are distinguishable, and the linked entity stands out.
+- Labels on all nodes may crowd on larger subgraphs (2-hop around a person or team can reach 25+ nodes). If so, show labels only on hover or only for linked nodes.
+- Try the Rebuild button once. It calls your Ollama server and takes a few seconds; I did not click it during testing.
