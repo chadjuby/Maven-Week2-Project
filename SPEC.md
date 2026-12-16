@@ -147,7 +147,7 @@ The summary reports, for each system and each group: accuracy, faithfulness, ret
 ## 11. Project structure
 
 ```
-org-knowledge-rag/
+(repo root)/
 ├── app.py
 ├── rag/
 │   ├── config.py
