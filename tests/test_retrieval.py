@@ -54,3 +54,20 @@ def test_query_model_mismatch_blocks_retrieval(built):
 def test_missing_index_has_readable_message(tmp_path):
     with pytest.raises(IndexMissingError, match="rag.ingest"):
         build_hybrid_retriever(make_settings(), FakeEmbeddings(), tmp_path)
+
+
+def test_index_from_an_older_chunk_format_blocks_retrieval(tmp_path):
+    import json
+
+    fake = PrefixedEmbeddings(FakeEmbeddings())
+    ingest.build_index(make_settings(), fake, data_dir=tmp_path)
+    meta_path = tmp_path / "index_meta.json"
+    meta = json.loads(meta_path.read_text())
+    for old in (1, None):
+        if old is None:
+            meta.pop("chunk_format")
+        else:
+            meta["chunk_format"] = old
+        meta_path.write_text(json.dumps(meta))
+        with pytest.raises(IndexMismatchError, match="older chunk format"):
+            build_hybrid_retriever(make_settings(), fake, tmp_path)

@@ -170,3 +170,44 @@ Expected winner matched on 4 of 10 questions.
 - Read `eval/results.md` answer by answer, and fill `manual_correct` or `manual_faithful` in `results.csv` where you disagree, for example where key-fact matching is too strict. Then run `uv run python -m eval.run_eval --report-only`.
 - Key-fact scoring is a substring match, so v2's "second reviewer" may be worded differently in an otherwise correct answer. Check the v2 and b1 answers.
 - Skim the judge's reasons for the 12 answered rows; a self-judge can pass an unfaithful claim.
+
+## Milestone 7: one improvement and a second run (v2)
+
+**The one change: a context header on every chunk.**
+- Diagnosis (read-only, before the change): for b2 ("Who leads the Observability Migration?") the expected document was not in the top 20 of the hybrid, vector-only or BM25-only retriever. Cause: ingest stripped headings (`strip_headers=True`) and kept them only as metadata, so neither embeddings nor BM25 ever saw a document's title or section name. The chunk holding "Lead: Dev Patel" never named the project; only 2 of 94 chunks named it at all.
+- Fix: `chunk_document` now starts each chunk's text with `Title > Section` (for example `Project: Observability Migration > Problem`; just the title when the section is the title block). Citations still come from metadata. Applies to every chunk, so it is not specific to any question.
+- Considered and rejected: top-k 5 to 10 (would not fix b2, which is absent from the top 20; dilutes precision), hybrid weights (BM25 cannot find b2 either), and a "whole category" linking prompt for g3 (aimed at one question's phrasing; left for later).
+- Also added: `chunk_format` (now 2) in `index_meta.json`. `check_index` blocks retrieval with "Re-run ingest" if the index has an older or missing format, so a stale index cannot be used by mistake.
+- SPEC section 4 now says headings are prepended to the indexed text, and section 6 notes the header is part of the stored text.
+- Tests: updated the chunk tests; new tests for header format, title fallback, headers on split chunks, a regression test (a chunk whose body never names its project is found by BM25 through its header; I confirmed it fails on the old header-less chunks), and the format guard. 118 tests pass, none call a model.
+
+**Predictions (written before the run) vs result**
+- Predicted: b2, b3 and v2 move; vector accuracy from 3/10 to about 5 or 6; graph unchanged; some precision risk.
+- Result: vector moved on five questions (b2, b3, v2 as predicted, plus b1 and g4), and none got worse. Graph rows are identical to v1, so there was no run-to-run noise on correctness.
+
+**Results (v1 to v2)**
+
+| | Accuracy | Faithfulness | Retrieval hit | Refusals | Median s | Max s |
+|---|---|---|---|---|---|---|
+| Vector v1 | 30% (3/10) | 100% (5/5) | 70% | 5 | 1.8 | 2.9 |
+| Vector v2 | 80% (8/10) | 100% (8/8) | 100% | 2 | 1.4 | 15.4 |
+| Graph v1 | 60% (6/10) | 100% (7/7) | 88% | 3 | 2.8 | 4.0 |
+| Graph v2 | 60% (6/10) | 100% (7/7) | 88% | 3 | 2.8 | 11.3 |
+
+- Expected winner matched on 7 of 10 questions (was 4 of 10): b1, b2, b3 are now ties as hypothesized, v2 goes to vector, and g2 and g4 are ties instead of graph wins.
+- Still refused by vector: g1 and g3. Still refused by graph: g3, v1, v3 (v1 and v3 are the prose questions, as expected). g3 remains the open graph weakness (no entity named in the question).
+- The g4 latency spike (vector 15.4 s, graph 11.3 s) hit both systems in the same run and is not tied to the change; both are under the 30 s target.
+
+**Read the numbers with these caveats**
+- **g4 vector is a false positive.** The key-fact score is a substring match. The answer names Elena Petrova only as an SOC 2 team member and concludes "no overlap can be established", which is the wrong conclusion. Read by hand, vector is 7/10, not 8/10, and g4 would go back to the graph (8 of 10 winners matched). I did not edit `manual_correct`; that call is yours.
+- g2 vector matches all three ADRs but says the projects are "not stated", so it only half answers the question. It was the same in v1.
+- Faithfulness is 100% for both systems, but the judge is the same model that wrote the answers.
+- The corpus is 21 documents and 94 chunks, and there are 10 questions, so a one-question difference is a 10-point swing. The gain is large and consistent, but it is not a precise measurement.
+
+**What went wrong**
+- My first regression test failed on a tiny corpus because `rank_bm25` gives a term zero weight when it appears in half of the chunks. I added filler documents so the test behaves like a real corpus.
+- My first attempt to confirm the test fails without the fix broke the test imports instead. I verified it differently, by building the old header-less chunks directly.
+
+**Check by hand**
+- Set `manual_correct=no` on g4 vector in `eval/results.csv` (or `results_v2.csv`) if you agree, then run `uv run python -m eval.run_eval --report-only`.
+- Compare `eval/results_v1.md` and `eval/results_v2.md` side by side. Both runs are kept.

@@ -4,7 +4,7 @@ import pytest
 
 from rag import ingest
 from rag.config import Settings
-from rag.retrieval import DOC_PREFIX, QUERY_PREFIX, PrefixedEmbeddings
+from rag.retrieval import CHUNK_FORMAT, DOC_PREFIX, QUERY_PREFIX, PrefixedEmbeddings
 from tests.fakes import FakeEmbeddings
 
 DOC = """# ADR-099: Example
@@ -34,9 +34,42 @@ def test_chunks_keep_file_name_and_section_heading():
     sections = {c.metadata["section"]: c for c in chunks}
     assert set(sections) == {"ADR-099: Example", "Context", "Decision"}
     assert all(c.metadata["source"] == "adr_099.md" for c in chunks)
-    assert sections["Decision"].page_content == "Use the thing."
-    # Headings are metadata, not repeated in the text.
+    assert all(c.metadata["title"] == "ADR-099: Example" for c in chunks)
+    # The text starts with a context header, then the body, with no raw markdown heading.
+    assert sections["Decision"].page_content == "ADR-099: Example > Decision\nUse the thing."
     assert "## " not in sections["Context"].page_content
+
+
+def test_chunk_text_starts_with_title_and_section_header():
+    chunks = ingest.chunk_document("adr_099.md", DOC)
+    by_section = {c.metadata["section"]: c.page_content for c in chunks}
+    assert by_section["Context"].startswith("ADR-099: Example > Context\n")
+    # Text before the first section: the section equals the title, so the header is just the title.
+    assert by_section["ADR-099: Example"].startswith("ADR-099: Example\n")
+    assert "ADR-099: Example > ADR-099: Example" not in by_section["ADR-099: Example"]
+
+
+def test_missing_title_falls_back_to_the_file_name():
+    chunks = ingest.chunk_document("notes_page.md", "## Only section\nBody text.")
+    assert chunks[0].page_content == "notes_page > Only section\nBody text."
+    assert chunks[0].metadata["source"] == "notes_page.md"
+
+
+def test_header_words_make_a_chunk_findable_when_its_body_never_names_the_project():
+    """Regression: headings used to live only in metadata, so BM25 and embeddings never saw them."""
+    from langchain_community.retrievers import BM25Retriever
+
+    project = "# Project: Observability Migration\n\n**Lead:** Dev Patel\n\n## Status\nMostly moved."
+    other = "# Project: Payout Ledger Rewrite\n\n**Lead:** Luis Ortega\n\n## Status\nMostly moved."
+    fillers = [
+        ingest.chunk_document(f"f{i}.md", f"# Filler {i}\n\n## Notes\nNothing relevant here, item {i}.")
+        for i in range(6)
+    ]  # BM25 gives a term zero weight when it appears in half of a tiny corpus
+    chunks = ingest.chunk_document("a.md", project) + ingest.chunk_document("b.md", other)
+    chunks += [c for f in fillers for c in f]
+    assert not any("Observability" in c.page_content.split("\n", 1)[1] for c in chunks)
+    top = BM25Retriever.from_documents(chunks, k=1).invoke("Who leads the Observability Migration?")
+    assert top[0].metadata["source"] == "a.md"
 
 
 def test_text_before_first_section_is_attributed_to_the_title():
@@ -46,18 +79,24 @@ def test_text_before_first_section_is_attributed_to_the_title():
     assert "Accepted" in first.page_content
 
 
-def test_long_section_splits_and_every_piece_keeps_metadata():
+def test_long_section_splits_and_every_piece_keeps_metadata_and_header():
     text = "# T\n\n## Long\n" + " ".join(f"word{i}" for i in range(1500))
     chunks = ingest.chunk_document("long.md", text)
     assert len(chunks) > 1
-    assert all(len(c.page_content) <= ingest.CHUNK_SIZE for c in chunks)
+    header = "T > Long\n"
+    assert all(c.page_content.startswith(header) for c in chunks)
+    # The body (without the header) respects the size cap.
+    assert all(len(c.page_content) - len(header) <= ingest.CHUNK_SIZE for c in chunks)
     assert all(c.metadata["section"] == "Long" and c.metadata["source"] == "long.md" for c in chunks)
 
 
-def test_real_corpus_chunks_every_document():
+def test_real_corpus_chunks_every_document_and_all_have_headers():
     docs = ingest.load_documents()
     assert len(docs) == 21
     chunks = ingest.chunk_all(docs)
+    assert all(c.page_content.startswith(c.metadata["title"]) for c in chunks)
+    ledger = [c for c in chunks if c.metadata["source"] == "project_observability_migration.md"]
+    assert all("Observability Migration" in c.page_content.split("\n", 1)[0] for c in ledger)
     assert {c.metadata["source"] for c in chunks} == {name for name, _ in docs}
     assert all(c.metadata["section"] for c in chunks)
 
@@ -86,7 +125,7 @@ def test_build_index_writes_metadata(tmp_path):
     meta = ingest.build_index(
         make_settings("my-model"), FakeEmbeddings(), docs_dir=docs_dir, data_dir=tmp_path / "data"
     )
-    assert meta == {"embed_model": "my-model", "documents": 1, "chunks": 3}
+    assert meta == {"embed_model": "my-model", "documents": 1, "chunks": 3, "chunk_format": CHUNK_FORMAT}
     assert json.loads((tmp_path / "data" / "index_meta.json").read_text()) == meta
 
 

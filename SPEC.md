@@ -47,7 +47,7 @@ The point is the comparison: which questions each answers better, and why.
 |---|---|
 | Use case | An engineer or manager asks who worked on what, who decided what, what caused an incident and why, in a Streamlit app. |
 | Corpus | 21 Markdown documents and a 67-node graph for one fictional company, in English. `org.yaml` is the source of truth. |
-| Ingestion + cleaning | Documents are loaded from `corpus/docs/`. Markdown headings are kept as chunk metadata; nothing else needs cleaning. The graph is built from `org.yaml` directly. |
+| Ingestion + cleaning | Documents are loaded from `corpus/docs/`. Each chunk's text starts with a context header (document title and section heading) so embeddings and BM25 can see what it is about; the file name and section also stay as metadata for citations. Nothing else needs cleaning. The graph is built from `org.yaml` directly. |
 | Ingestion + freshness | Static dataset. Re-running ingest rebuilds both the vector index and the graph. |
 | Chunking + embedding | Split on Markdown headings, then to at most about 500 tokens with 50 overlap, since the documents are short. Each chunk keeps its file name and section heading. Embeddings: `nomic-embed-text` on Ollama (section 6). |
 | Retrieve | **Vector:** Chroma plus BM25, combined with `EnsembleRetriever` (0.5 / 0.5), top 5. **Graph:** entity linking, then all nodes within 2 hops (section 8). |
@@ -80,7 +80,7 @@ EMBED_MODEL=nomic-embed-text
 ```
 
 - Chat temperature 0, timeout 120 seconds.
-- **nomic-embed-text needs task prefixes.** Embed chunks as `"search_document: " + text` and queries as `"search_query: " + text`. Prefixes go only into what is sent for embedding. Stored text, BM25 and citations use the unprefixed text.
+- **nomic-embed-text needs task prefixes.** Embed chunks as `"search_document: " + text` and queries as `"search_query: " + text`. Prefixes go only into what is sent for embedding. Stored text, BM25 and citations use the text without these prefixes (the context header above is part of the stored text).
 - The embedding model's name is stored with the index. If `.env` names a different model, querying is blocked until ingest is re-run.
 - Don't use `mxbai-embed-large`: its 512-token limit is too close to the chunk size.
 

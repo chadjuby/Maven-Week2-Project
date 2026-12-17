@@ -12,7 +12,7 @@ from langchain_text_splitters import MarkdownHeaderTextSplitter, RecursiveCharac
 
 from rag import graph_store
 from rag.config import ROOT, ConfigError, Settings, load_settings
-from rag.retrieval import COLLECTION, DATA_DIR, make_embeddings
+from rag.retrieval import CHUNK_FORMAT, COLLECTION, DATA_DIR, make_embeddings
 
 DOCS_DIR = ROOT / "corpus" / "docs"
 # About 4 characters per token: 500 tokens ~ 2000 characters, 50 tokens ~ 200 characters.
@@ -32,11 +32,17 @@ def load_documents(docs_dir: Path = DOCS_DIR) -> list[tuple[str, str]]:
     return [(f.name, f.read_text()) for f in files]
 
 
+def context_header(title: str, section: str) -> str:
+    """Title and section, e.g. `Project: Observability Migration > Problem`."""
+    return title if section == title else f"{title} > {section}"
+
+
 def chunk_document(name: str, text: str) -> list[Document]:
     """Split on # and ## headings, then to at most CHUNK_SIZE characters with overlap.
 
     Every chunk keeps `source` (file name) and `section` (the ## heading, or the # title
-    for text before the first ##).
+    for text before the first ##) as metadata, and its text starts with a context header
+    (document title and section) so that embeddings and BM25 can see what the chunk is about.
     """
     header_splitter = MarkdownHeaderTextSplitter(
         headers_to_split_on=[("#", "title"), ("##", "section")], strip_headers=True
@@ -46,16 +52,14 @@ def chunk_document(name: str, text: str) -> list[Document]:
     )
     chunks = []
     for piece in header_splitter.split_text(text):
-        section = piece.metadata.get("section") or piece.metadata.get("title") or name
+        title = piece.metadata.get("title") or Path(name).stem
+        section = piece.metadata.get("section") or title
+        header = context_header(title, section)
         for part in size_splitter.split_text(piece.page_content):
             chunks.append(
                 Document(
-                    page_content=part,
-                    metadata={
-                        "source": name,
-                        "section": section,
-                        "title": piece.metadata.get("title", ""),
-                    },
+                    page_content=f"{header}\n{part}",
+                    metadata={"source": name, "section": section, "title": title},
                 )
             )
     return chunks
@@ -105,6 +109,7 @@ def build_index(
         "embed_model": settings.embed_model,
         "documents": len(docs),
         "chunks": len(chunks),
+        "chunk_format": CHUNK_FORMAT,
     }
     (data_dir / "index_meta.json").write_text(json.dumps(meta, indent=1))
     return meta

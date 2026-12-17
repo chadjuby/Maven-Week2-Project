@@ -17,6 +17,9 @@ CHROMA_DIR = DATA_DIR / "chroma"
 META_PATH = DATA_DIR / "index_meta.json"
 CHUNKS_PATH = DATA_DIR / "chunks.json"
 COLLECTION = "copperline_docs"
+# Bump when the text that gets indexed changes, so an old index cannot be queried by mistake.
+# 1: body text only. 2: body text with a title and section header.
+CHUNK_FORMAT = 2
 
 DOC_PREFIX = "search_document: "
 QUERY_PREFIX = "search_query: "
@@ -75,6 +78,10 @@ def check_index(settings: Settings, data_dir: Path = DATA_DIR) -> dict:
         raise IndexMismatchError(
             f"The index was built with '{meta.get('embed_model')}' but .env names "
             f"'{settings.embed_model}'. Re-run: uv run python -m rag.ingest"
+        )
+    if meta.get("chunk_format") != CHUNK_FORMAT:
+        raise IndexMismatchError(
+            "The index was built with an older chunk format. Re-run: uv run python -m rag.ingest"
         )
     return meta
 
