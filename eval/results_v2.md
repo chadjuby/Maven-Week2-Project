@@ -1,6 +1,6 @@
 # Evaluation results
 
-Chat model: `Strata-Qwen4` · Embedding model: `nomic-embed-text` · Generated 2026-12-17 12:37
+Chat model: `Strata-Qwen4` · Embedding model: `nomic-embed-text` · Generated 2026-12-17 12:53
 
 Faithfulness is judged by the same chat model that wrote the answers, so it may be lenient about its own claims. Refusals are not judged and are left out of the faithfulness rate. `n/a` retrieval hits (no key fact is a graph node) are left out of the hit rate.
 
@@ -8,10 +8,10 @@ Faithfulness is judged by the same chat model that wrote the answers, so it may 
 
 | System | Group | Questions | Accuracy | Faithfulness | Retrieval hit | Refusals | Errors | Median s | Max s |
 |---|---|---|---|---|---|---|---|---|---|
-| vector | graph | 4 | 50% (2/4) | 100% (2/2) | 100% (4/4) | 2 | 0 | 1.8 | 15.4 |
+| vector | graph | 4 | 25% (1/4) | 100% (2/2) | 100% (4/4) | 2 | 0 | 1.8 | 15.4 |
 | vector | vector | 3 | 100% (3/3) | 100% (3/3) | 100% (3/3) | 0 | 0 | 1.7 | 2.4 |
 | vector | both | 3 | 100% (3/3) | 100% (3/3) | 100% (3/3) | 0 | 0 | 1.1 | 2.2 |
-| vector | all | 10 | 80% (8/10) | 100% (8/8) | 100% (10/10) | 2 | 0 | 1.4 | 15.4 |
+| vector | all | 10 | 70% (7/10) | 100% (8/8) | 100% (10/10) | 2 | 0 | 1.4 | 15.4 |
 | graph | graph | 4 | 75% (3/4) | 100% (3/3) | 75% (3/4) | 1 | 0 | 2.8 | 11.3 |
 | graph | vector | 3 | 0% (0/3) | 100% (1/1) | 100% (1/1) | 2 | 0 | 1.5 | 3.2 |
 | graph | both | 3 | 100% (3/3) | 100% (3/3) | 100% (3/3) | 0 | 0 | 2.0 | 3.8 |
@@ -29,7 +29,7 @@ Faithfulness is judged by the same chat model that wrote the answers, so it may 
 | g1 | graph | graph | graph | yes |
 | g2 | graph | tie | graph | no |
 | g3 | graph | neither | graph | no |
-| g4 | graph | tie | graph | no |
+| g4 | graph | graph | graph | yes |
 | v1 | vector | vector | vector | yes |
 | v2 | vector | vector | vector | yes |
 | v3 | vector | vector | vector | yes |
@@ -37,7 +37,7 @@ Faithfulness is judged by the same chat model that wrote the answers, so it may 
 | b2 | both | tie | tie | yes |
 | b3 | both | tie | tie | yes |
 
-Expected winner matched on 7 of 10 questions.
+Expected winner matched on 8 of 10 questions.
 
 ## Per question
 
@@ -116,7 +116,7 @@ Expected: Elena Petrova. She worked on the SOC 2 Type II Audit 2026 and led Empl
 
 | System | Correct | Recall | Faithful | Refused | Retrieval hit | Seconds |
 |---|---|---|---|---|---|---|
-| vector | yes | 1.00 | yes | no | yes | 15.39 |
+| vector | no (manual) | 1.00 | yes | no | yes | 15.39 |
 | graph | yes | 1.00 | yes | no | yes | 11.34 |
 
 **vector**: **No overlap can be established from these passages.**

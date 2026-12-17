@@ -82,3 +82,26 @@ def test_model_failure_is_a_readable_flow_error_without_key():
         f.run("q")
     assert "reach the model" in str(exc.value)
     assert "sk-123" not in str(exc.value)
+
+
+@pytest.mark.parametrize(
+    "exc_name, expected",
+    [
+        ("ConnectError", "Could not reach the embedding server at http://ollama:11434"),
+        ("ConnectTimeout", "timed out"),
+        ("ResponseError", "EMBED_MODEL"),
+        ("ValueError", "embedding step failed (ValueError)"),
+    ],
+)
+def test_embedding_failures_name_the_embedding_server(exc_name, expected):
+    class BrokenRetriever:
+        def invoke(self, query):
+            raise type(exc_name, (Exception,), {})("secret sk-123 detail")
+
+    llm = FakeLLM({})
+    f = VectorFlow(llm, BrokenRetriever(), embed_where="http://ollama:11434")
+    with pytest.raises(FlowError) as exc:
+        f.run("q")
+    assert expected in str(exc.value)
+    assert "sk-123" not in str(exc.value)
+    assert llm.calls == []  # nothing was sent to the chat model

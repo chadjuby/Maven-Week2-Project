@@ -7,7 +7,7 @@ from langchain_core.documents import Document
 from langgraph.graph import END, START, StateGraph
 
 from rag import prompts
-from rag.llm import call_llm, is_yes, split_citations
+from rag.llm import call_llm, embedding_error, is_yes, split_citations
 from rag.retrieval import chunk_citation
 
 
@@ -25,14 +25,18 @@ def format_passages(passages: list[Document]) -> str:
 
 
 class VectorFlow:
-    def __init__(self, llm, retriever):
+    def __init__(self, llm, retriever, embed_where: str = "the embedding server"):
         self.llm = llm
         self.retriever = retriever
+        self.embed_where = embed_where
         self.app = self._build()
 
     def _build(self):
         def retrieve(state: VectorState) -> VectorState:
-            passages = self.retriever.invoke(state["question"])
+            try:
+                passages = self.retriever.invoke(state["question"])
+            except Exception as exc:
+                raise embedding_error(exc, self.embed_where) from None
             return {"passages": passages, "trace": state["trace"] + ["retrieve"]}
 
         def check_relevance(state: VectorState) -> VectorState:

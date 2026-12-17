@@ -67,3 +67,24 @@ def split_citations(answer: str, valid: set[str]) -> tuple[list[str], list[str]]
         if cite not in bucket:
             bucket.append(cite)
     return verified, unverified
+
+
+def embedding_error(exc: Exception, where: str) -> FlowError:
+    """A readable FlowError for a failed question embedding. `where` is e.g. 'http://host:11434'."""
+    name = type(exc).__name__
+    if "Timeout" in name:
+        hint = f"The embedding server at {where} timed out."
+    elif "Connect" in name or "Connection" in name or isinstance(exc, OSError):
+        hint = (
+            f"Could not reach the embedding server at {where}. Check that Ollama is running, "
+            "that EMBED_BASE_URL in .env is right, and that this machine can reach it "
+            "(a VPN or proxy setting can block it)."
+        )
+    elif name == "ResponseError":
+        hint = (
+            f"The embedding server at {where} rejected the request. "
+            "Check that the embedding model named in EMBED_MODEL is pulled on that server."
+        )
+    else:
+        hint = f"The embedding step failed ({name}) using {where}."
+    return FlowError(hint)

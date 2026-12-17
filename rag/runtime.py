@@ -44,7 +44,7 @@ def build_systems(settings: Settings | None = None) -> Systems:
         "nodes": c["nodes"],
         "edges": c["edges"],
     }
-    return Systems(settings, VectorFlow(llm, retriever), GraphFlow(llm, graph), counts)
+    return Systems(settings, VectorFlow(llm, retriever, embed_where=settings.embed_base_url), GraphFlow(llm, graph), counts)
 
 
 def run_systems(systems, question: str, mode: str) -> dict[str, dict]:
