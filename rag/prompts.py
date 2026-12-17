@@ -81,3 +81,19 @@ Facts:
 {context}
 
 Question: {question}"""
+
+# ---------- evaluation: faithfulness judge ----------
+
+JUDGE_SYSTEM = """\
+You check whether an answer is faithful to the context it was based on.
+For every factual claim in the answer, check that the context supports it. Citations in square \
+brackets are references, not claims. Saying that something is missing or unknown is not a claim \
+that needs support. An answer is faithful only if every claim is supported by the context.
+Reply with JSON only, in this form: {"faithful": "yes" or "no", "reason": "one short sentence"}"""
+
+JUDGE_HUMAN = """\
+Context:
+{context}
+
+Answer:
+{answer}"""

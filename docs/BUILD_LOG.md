@@ -118,3 +118,55 @@ Claude Code appends one entry per milestone (see CLAUDE.md).
 - Run `uv run streamlit run app.py`, ask g1 in Both mode, and open the Graph tab. Check that the labels are readable, the colors are distinguishable, and the linked entity stands out.
 - Labels on all nodes may crowd on larger subgraphs (2-hop around a person or team can reach 25+ nodes). If so, show labels only on hover or only for linked nodes.
 - Try the Rebuild button once. It calls your Ollama server and takes a few seconds; I did not click it during testing.
+
+## Milestone 6: evaluation script and first run (v1)
+
+**Built**
+- `eval/run_eval.py` (`uv run python -m eval.run_eval [--label v1] [--report-only]`): runs the 10 questions through both flows one at a time, scores them, and writes `eval/results.csv` and `eval/results.md`. `--label v1` also saves `results_v1.csv` and `results_v1.md`. `--report-only` rebuilds `results.md` from `results.csv` including hand-filled `manual_correct` and `manual_faithful` columns, with no model calls.
+- Measures: key-fact recall (case-insensitive), correct (recall 100%, or manual override), faithful (LLM judge, or manual override), refused, retrieval hit, latency. The summary gives accuracy, faithfulness, retrieval hit rate, refusals, and median and maximum latency per system and group, then the winner per question against `expected_winner`.
+- Judge prompt added to `rag/prompts.py`. Judge replies that cannot be parsed count as unfaithful.
+- `eval/questions.yaml`: added `expected_sources` to every question (see below).
+- `tests/test_eval.py`: 20 tests, no live models. 114 tests pass in total.
+
+**Rules decided with you**
+- `expected_sources` rule: documents that state the edges between the answer's nodes (from `org.yaml`); if there are none, documents that contain every key fact. Derived from the corpus, not from retrieval output. You reviewed the table and narrowed b3 to `incident_2026_05_02_file_rejection.md` and v3 to `project_employer_file_ingestion_v2.md`.
+- Winner: correct beats incorrect; if both are incorrect, higher recall wins; equal gives `tie` (both correct) or `neither`.
+- Faithfulness counts answered questions only (refusals have no claims). The judge is the same chat model that wrote the answers, so it may be lenient; no second judge, as agreed. The graph retrieval hit ignores key facts that are not nodes, and is `n/a` when none are.
+
+**First run (v1, no tuning)** (`Strata-Qwen4` + `nomic-embed-text`, 61 s in total)
+
+| | Accuracy | Faithfulness | Retrieval hit | Refusals | Median s | Max s |
+|---|---|---|---|---|---|---|
+| Vector | 30% (3/10) | 100% (5/5) | 70% (7/10) | 5 | 1.8 | 2.9 |
+| Graph | 60% (6/10) | 100% (7/7) | 88% (7/8) | 3 | 2.8 | 4.0 |
+
+Expected winner matched on 4 of 10 questions.
+
+| Q | Vector | Graph | Winner | Expected |
+|---|---|---|---|---|
+| g1 | refused | correct | graph | graph |
+| g2 | correct | correct | tie | graph |
+| g3 | refused | refused | neither | graph |
+| g4 | refused | correct | graph | graph |
+| v1 | correct | refused | vector | vector |
+| v2 | partial (0.67) | partial (0.67) | neither | vector |
+| v3 | correct | refused | vector | vector |
+| b1 | partial (0.57) | correct | graph | tie |
+| b2 | refused | correct | graph | tie |
+| b3 | refused | correct | graph | tie |
+
+**What the run shows**
+- The graph wins g1 and g4 as expected, and vector wins v1 and v3, where the reasons are prose and the graph refuses.
+- Vector refused the single-fact questions b2 and b3. In both, none of the top 5 chunks came from an expected source, so the relevance check was right to refuse. Hybrid retrieval missing a one-line fact is the largest weakness in the vector system, and the main candidate for the milestone 7 change.
+- g3 was refused by both systems. The graph flow linked no entities, because "incidents in 2026" names no catalog entity and the name fallback found nothing either.
+- v2: both systems found the cause but not the follow-ups ("second reviewer" is missing). Vector retrieved the right document but not its Follow-ups chunk. The hit measure works at document level, so it still counts as a hit. A chunk-level hit would be stricter.
+- g2: vector also got the correct answer, so the expected graph win became a tie.
+- Faithfulness is 100% for both on answered questions, above the 90% target, but see the judge caveat above. Latency is far below 30 s.
+
+**What went wrong**
+- Two test mistakes in this milestone (a wrong expected median; a fake raising `FlowError`, which real models never raise). Fixed in the tests only.
+
+**Check by hand**
+- Read `eval/results.md` answer by answer, and fill `manual_correct` or `manual_faithful` in `results.csv` where you disagree, for example where key-fact matching is too strict. Then run `uv run python -m eval.run_eval --report-only`.
+- Key-fact scoring is a substring match, so v2's "second reviewer" may be worded differently in an otherwise correct answer. Check the v2 and b1 answers.
+- Skim the judge's reasons for the 12 answered rows; a self-judge can pass an unfaithful claim.

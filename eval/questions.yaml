@@ -8,6 +8,7 @@
   question: Which projects use the tool that caused the March 2026 payout delay?
   expected_answer: The delay was caused by Kafka. Kafka is used by Employer File Ingestion v2 and Reimbursement Approval Automation.
   key_facts: [Kafka, Employer File Ingestion v2, Reimbursement Approval Automation]
+  expected_sources: [incident_2026_03_14_payout_delay.md, project_employer_file_ingestion_v2.md, project_reimbursement_approval_automation.md]
   expected_winner: graph
   why: Two hops (incident → tool → projects) across three documents.
 
@@ -16,6 +17,7 @@
   question: Which decisions did Marcus Hale approve, and for which projects?
   expected_answer: ADR-012 (Payout Ledger Rewrite), ADR-018 (Observability Migration) and ADR-021 (SOC 2 Type II Audit 2026).
   key_facts: [ADR-012, ADR-018, ADR-021]
+  expected_sources: [adr_012_postgresql_payout_ledger.md, adr_018_datadog_to_grafana.md, adr_021_vanta.md, meeting_2026_02_10_architecture_review.md]
   expected_winner: graph
   why: Spread over three documents; ADR-012's approver appears only in the meeting notes.
 
@@ -24,6 +26,7 @@
   question: Who manages the teams that own the services affected by incidents in 2026?
   expected_answer: Maya Chen (Payments, payout-service), Sam Whitaker (Integrations, file-ingest and approval-engine) and Tom Reilly (Member Experience, member-web).
   key_facts: [Maya Chen, Sam Whitaker, Tom Reilly]
+  expected_sources: [project_reimbursement_approval_automation.md, team_integrations.md, team_member_experience.md, team_payments.md]
   expected_winner: graph
   why: Three hops (incidents → services → teams → managers) across six documents.
 
@@ -32,6 +35,7 @@
   question: Who worked on the 2026 SOC 2 audit and also on a project that uses Kafka?
   expected_answer: Elena Petrova. She worked on the SOC 2 Type II Audit 2026 and led Employer File Ingestion v2, which uses Kafka.
   key_facts: [Elena Petrova]
+  expected_sources: [project_employer_file_ingestion_v2.md, project_soc2_type2_2026.md]
   expected_winner: graph
   why: Intersection of two sets of people; vector search returns passages, not sets.
 
@@ -40,6 +44,7 @@
   question: Why did the team choose PostgreSQL over DynamoDB for the payout ledger?
   expected_answer: The ledger needs double-entry bookkeeping with multi-row transactions and balance constraints, which DynamoDB's limited transactions don't support well, and PostgreSQL allows reporting in plain SQL instead of a separate export.
   key_facts: [transaction, SQL]
+  expected_sources: [adr_012_postgresql_payout_ledger.md]
   expected_winner: vector
   why: The reasons are prose in ADR-012; the graph only records CHOSE and REJECTED.
 
@@ -48,6 +53,7 @@
   question: What caused the July 2026 dashboard outage, and what follow-ups were agreed?
   expected_answer: A Terraform change was applied to production from a two-day-old plan that removed a load balancer listener rule. Follow-ups were applying only plans created in the same pipeline run, a second reviewer for load balancer changes, and a synthetic sign-in check.
   key_facts: [Terraform, plan, second reviewer]
+  expected_sources: [incident_2026_07_21_dashboard_outage.md]
   expected_winner: vector
   why: The graph has the cause but not the explanation or the follow-ups.
 
@@ -56,6 +62,7 @@
   question: What problem was the Employer File Ingestion v2 project meant to solve?
   expected_answer: The nightly cron script failed silently, needed manual reruns, let one bad row block a whole file, and made new employer formats take about three weeks to onboard.
   key_facts: [cron]
+  expected_sources: [project_employer_file_ingestion_v2.md]
   expected_winner: vector
   why: A description in one document's prose.
 
@@ -64,6 +71,7 @@
   question: Who worked on the most recent SOC 2 audit, and what tools did it use?
   expected_answer: Rachel Adams (lead), Maya Chen, Elena Petrova and Nora Lindqvist; it used Vanta, Terraform and Grafana.
   key_facts: [Rachel Adams, Maya Chen, Elena Petrova, Nora Lindqvist, Vanta, Terraform, Grafana]
+  expected_sources: [project_soc2_type2_2026.md]
   expected_winner: tie
   why: The handout's own example. One document has it all, and so does one node's neighborhood. "Most recent" must pick 2026 over 2025.
 
@@ -72,6 +80,7 @@
   question: Who leads the Observability Migration?
   expected_answer: Dev Patel.
   key_facts: [Dev Patel]
+  expected_sources: [project_observability_migration.md]
   expected_winner: tie
   why: One fact, stated directly.
 
@@ -80,5 +89,6 @@
   question: Who was the incident commander for the May 2026 employer file incident?
   expected_answer: Jordan Brooks.
   key_facts: [Jordan Brooks]
+  expected_sources: [incident_2026_05_02_file_rejection.md]
   expected_winner: tie
   why: One fact, stated directly.
