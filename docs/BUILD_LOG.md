@@ -211,3 +211,32 @@ Expected winner matched on 4 of 10 questions.
 **Check by hand**
 - Set `manual_correct=no` on g4 vector in `eval/results.csv` (or `results_v2.csv`) if you agree, then run `uv run python -m eval.run_eval --report-only`.
 - Compare `eval/results_v1.md` and `eval/results_v2.md` side by side. Both runs are kept.
+
+## Milestone 8: README and final check
+
+**Built**
+- `README.md`: the finding in the opening paragraph, quick start with every command, how the two flows work, the v1 and v2 results, limitations, layout, working rules and next steps.
+- SPEC section 13: ticked the six criteria I verified. **The Graph tab criterion stays unticked**: tests and a live run confirm that the code draws a chart, but nobody has looked at the rendered picture yet.
+- A bug fix found during this milestone (committed separately as `c43dac4`): when the embedding server failed at question time, the vector column showed only "Something went wrong (ConnectError)". `rag/llm.py` now has `embedding_error`, and the vector flow uses it, so the message names the embedding server and what to check (Ollama running, `EMBED_BASE_URL`, VPN or proxy, model pulled). The graph answer still appears when the vector system fails. 4 new tests; 122 pass.
+- Applied your decision on g4: `manual_correct=no` for the v2 vector answer, reports regenerated with no model calls. Vector v2 accuracy is now 70% (7/10) and the expected winner matched on 8 of 10 questions. The two earlier figures (80%, 7 of 10) in the milestone 7 entry are the automatic ones.
+
+**What went wrong**
+- You reported that the app could not reach Ollama. I could not reproduce it: from my shell the server answered, a Both-mode question returned two correct answers, and no `EMBED_*`, `LLM_*` or proxy variables overrode `.env`. The cause is specific to how you launch the app. The new error message should now tell you which of the likely causes applies. If it still fails, send me the exact text shown in the Vector column.
+- The guard test that keeps prompts out of the flow modules flagged the new error text in `llm.py`. That module holds error messages and no prompts, so I removed it from the guard's list. The two flow modules are still checked.
+
+**Final checks**
+- Clean clone, with no `.env` and no `data/`: `uv sync` installs, 122 tests pass, `corpus/verify.py` passes, and the app shows the readable missing-config message with no traceback.
+- I searched the whole git history and every tracked file for the API key value: 0 occurrences. `.env`, `data/` and `.venv` are git-ignored and untracked.
+- Style pass on the README: no banned words, no exclamation points.
+
+**Check by hand**
+- Run the app, ask g1 in Both mode, and look at the Graph tab. If the labels crowd, tell me and I will fix it; then the last SPEC checkbox can be ticked.
+- Skim `README.md`, especially Limitations, and edit anything you would phrase differently.
+
+## Whole-project summary
+
+- **What exists.** A 67-node graph and 21 documents about a fictional company; two LangGraph flows that answer only from what they retrieve, cite it, and refuse otherwise; a Streamlit page with side-by-side answers and a subgraph tab; and an evaluation that scores accuracy, faithfulness, retrieval hit, refusals and latency, with hand overrides.
+- **Milestones.** 1 config and page; 2 graph store; 3 vector ingest and hybrid retrieval; 4 both flows; 5 the UI; 6 evaluation and the first run; 7 one improvement and the second run; 8 this one. 122 tests, none of which call a live model.
+- **Main finding.** Graph retrieval wins joins that span documents (g1, g4) and vector retrieval wins prose reasoning (v1 to v3), where the graph correctly refuses. On single facts the two tie. The largest single gain came from a plain indexing fix, not from either architecture: giving each chunk its document title and section heading raised vector accuracy from 30% to 70%.
+- **What the evaluation cannot tell you yet.** The sample is 10 questions over 94 chunks, scoring is by substring, and the judge is the answering model. Differences of one question are noise.
+- **What I would do next.** Link whole categories of entities for the graph (g3), then try the hybrid GraphRAG that gives the generator both the subgraph and the top passages.

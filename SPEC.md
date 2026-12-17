@@ -184,13 +184,13 @@ The summary reports, for each system and each group: accuracy, faithfulness, ret
 
 ## 13. Acceptance criteria
 
-- [ ] `uv run python -m rag.ingest` builds the vector index and graph and prints their counts.
-- [ ] In Both mode, g1 ("Which projects use the tool that caused the March 2026 payout delay?") shows two answers side by side, each with sources and timing.
+- [x] `uv run python -m rag.ingest` builds the vector index and graph and prints their counts.
+- [x] In Both mode, g1 ("Which projects use the tool that caused the March 2026 payout delay?") shows two answers side by side, each with sources and timing.
 - [ ] The Graph tab draws the subgraph used for the last answer.
-- [ ] "What is Copperline's stock price?" is refused by both systems.
-- [ ] `eval/run_eval.py` produces results for all 10 questions on both systems, with the measures in section 10.
-- [ ] Two evaluation runs exist, before and after one change.
-- [ ] `uv run pytest` passes, and no API key is in the repo or its history.
+- [x] "What is Copperline's stock price?" is refused by both systems.
+- [x] `eval/run_eval.py` produces results for all 10 questions on both systems, with the measures in section 10.
+- [x] Two evaluation runs exist, before and after one change.
+- [x] `uv run pytest` passes, and no API key is in the repo or its history.
 
 ## 14. Build order
 
