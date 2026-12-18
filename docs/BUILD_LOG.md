@@ -288,3 +288,29 @@ Expected winner matched on 4 of 10 questions.
 **Check by hand**
 - Open `eval/results_v5.md` and read the g4 vector answer.
 - Decide whether to keep the `manual_correct=no` on g4.
+
+## Experiment: chunk size 200, overlap 20
+
+**What was tested.** `CHUNK_SIZE` was set to 200 and `CHUNK_OVERLAP` to 20 (from 2000 and 200), the index was rebuilt (116 chunks, up from 94), and both question sets were run. Nothing else changed. Output is in `eval/experiments/chunk_200_20/` (held-out results in its `heldout` folder). `eval/results.csv` and the v5 files were not touched. The settings were then restored and the index rebuilt at 2000/200; the code in the repo did not change.
+
+**Predictions, written before the run:** 116 chunks; vector the same as v5 or lower; graph unchanged.
+
+**Results**
+
+| | v5 (2000/200) | 200/20 |
+|---|---|---|
+| Vector, main set | 70% (7/10) | 50% (5/10) |
+| Vector, held-out | 0% (0/4) | 0% (0/4) |
+| Graph, main set | 70% (7/10) | 70% (7/10) |
+| Graph, held-out | 100% (4/4) | 100% (4/4) |
+
+- v2 went from correct to partial (missing "second reviewer"), and b1 from correct to partial (missing Terraform and Grafana). g4 changed from a wrong answer to a refusal; it is incorrect in both runs.
+- All predictions held. The graph is unaffected because it doesn't use the vector index.
+
+**Likely cause, not proven.** On v2 the top 5 held two pieces of the same section, so a slot was repeated. On b1 the five slots filled with SOC 2 and decision-record chunks, and the chunks with the tools were not retrieved. Smaller chunks carry less text per slot. Citation labels name only the section, so a retrieved chunk can't be matched to the piece that holds a fact.
+
+**Limits.** One run per setting. A two-question difference is small, and a rerun at the same setting was not tried. No settings between 200 and 2000 were tested. At 200, 22 of the 116 chunks come from splitting, so most sections were unchanged.
+
+**Check by hand**
+- Open `eval/experiments/chunk_200_20/results_chunk200.md` and read the v2 and b1 vector answers.
+- Decide whether to test a middle setting (for example 400/40, which splits only one section).
