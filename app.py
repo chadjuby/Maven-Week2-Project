@@ -54,14 +54,16 @@ except ConfigError as exc:
     st.error(str(exc))
     st.stop()
 
-if "systems_loaded" not in st.session_state:
+# A failed load is not remembered: every rerun tries again until it works, so fixing the
+# index outside the app (for example with rag.ingest) and pressing Rerun is enough.
+if "systems_loaded" not in st.session_state or st.session_state.get("systems") is None:
     try:
         st.session_state["systems"] = runtime.build_systems(settings)
         st.session_state["systems_error"] = None
+        st.session_state["systems_loaded"] = True
     except Exception as exc:
         st.session_state["systems"] = None
         st.session_state["systems_error"] = runtime.readable_error(exc)
-    st.session_state["systems_loaded"] = True
 systems = st.session_state["systems"]
 
 # ---------- sidebar ----------

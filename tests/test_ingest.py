@@ -145,3 +145,41 @@ def test_embedding_failure_is_a_readable_error_and_leaves_no_index(tmp_path):
 def test_empty_docs_dir_is_a_readable_error(tmp_path):
     with pytest.raises(ingest.IngestError):
         ingest.load_documents(tmp_path)
+
+
+def _one_doc_dir(tmp_path):
+    docs_dir = tmp_path / "docs"
+    docs_dir.mkdir()
+    (docs_dir / "adr_099.md").write_text(DOC)
+    return docs_dir
+
+
+def test_failed_rebuild_keeps_the_previous_index(tmp_path):
+    from rag.retrieval import PrefixedEmbeddings, build_hybrid_retriever, check_index
+
+    class Broken(FakeEmbeddings):
+        def embed_documents(self, texts):
+            raise ConnectionError("boom")
+
+    docs_dir, data_dir = _one_doc_dir(tmp_path), tmp_path / "data"
+    fake = PrefixedEmbeddings(FakeEmbeddings())
+    before = ingest.build_index(make_settings(), fake, docs_dir=docs_dir, data_dir=data_dir)
+    with pytest.raises(ingest.IngestError, match="left in place"):
+        ingest.build_index(make_settings(), Broken(), docs_dir=docs_dir, data_dir=data_dir)
+    assert check_index(make_settings(), data_dir) == before  # record and store still agree
+    assert build_hybrid_retriever(make_settings(), fake, data_dir).invoke("example")
+    assert sorted(p.name for p in data_dir.iterdir()) == ["chroma", "chunks.json", "index_meta.json"]
+
+
+def test_rebuild_replaces_the_index_and_leaves_no_temporary_folders(tmp_path):
+    from rag.retrieval import PrefixedEmbeddings, build_hybrid_retriever, stored_chunk_count
+
+    docs_dir, data_dir = _one_doc_dir(tmp_path), tmp_path / "data"
+    fake = PrefixedEmbeddings(FakeEmbeddings())
+    for _ in range(2):
+        meta = ingest.build_index(make_settings(), fake, docs_dir=docs_dir, data_dir=data_dir)
+    assert stored_chunk_count(data_dir) == meta["chunks"] > 0
+    assert sorted(p.name for p in data_dir.iterdir()) == ["chroma", "chunks.json", "index_meta.json"]
+    # the index was built in a temporary folder and moved: it must still be searchable
+    store_hits = build_hybrid_retriever(make_settings(), fake, data_dir).ensemble.retrievers[1].invoke("example")
+    assert store_hits
