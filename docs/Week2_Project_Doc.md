@@ -221,24 +221,3 @@ While I was explaining why vector refused g1, I printed each half of the hybrid 
 | 5 (index rebuilt) | 70% (7/10) | 70% (7/10) | 0% (0/4) | 100% (4/4) |
 
 The graph numbers did not change, which fits: the graph flow doesn't use the vector index.
-
-## 10. Learnings and observations
-
-- **Fix the index before blaming the architecture.** The biggest gain came from a plain indexing fix. Vector went from 30% to 70% by giving each chunk its title. In the final run, the two systems tie overall at 70%, and each wins on a different kind of question.
-- **Check that every part of the pipeline works before you explain a result.** Vector dropped 20 points with no code change, and I called it noise. The cause was an empty vector index, found only when I printed each retriever separately. The startup check now compares the stored chunk count with the record, so this fails loudly.
-- **Write predictions down first.** In the final run, nine of ten winners matched what I predicted before the build. In earlier runs several predictions failed (for example, I expected the category-linking change to be needed, and it wasn't). A prediction on paper made each miss visible instead of something I explained away afterward.
-- **Refusal is a feature to measure.** The graph refusing "why" questions and vector refusing joins are both correct behavior, and the accuracy numbers alone hide that. I report refusals separately.
-- **Scoring needs a human in the loop.** Substring matching passed a wrong answer (g4) twice. The report keeps a manual override column so the correction is visible and not silent.
-- **Don't tune to the questions.** Every change had to be one I'd make for any question. A held-out set and the decision to drop the category-linking change came from that rule.
-- **Keep the model out of the tests.** All 130 tests use fakes. That let me change the flows quickly, and the live runs checked the behavior only at the end. The tests could not see the empty index, because they build their own.
-- **Plan, then build, one milestone at a time.** Claude Code worked best with a plan I approved before it wrote code. Its mistakes (the Python 3.13 pin, an unbounded retriever, a crash on a missing output folder) were small and each was caught by a test or a run.
-- **Know where your servers are.** One run stalled for 14 minutes because the model host was unreachable. A readable error message for the embedding server was worth adding.
-
-## 11. Next steps
-
-- Extract the graph from the documents with an LLM and measure how close it gets to the true graph.
-- Add a health check to the evaluation report: chunks stored, and results returned by each retriever.
-- Cite nodes the same way every time: the remaining unverified graph citations are `Type:Name` pairs.
-- Run each question several times and report a range, so one run doesn't decide a result.
-- Hybrid GraphRAG: give the model both the subgraph and the top passages.
-- Turn the 10 questions into a regression evaluation in Week 4.
