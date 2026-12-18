@@ -148,41 +148,41 @@ The questions were written before the build, with a prediction of which system s
 | g1 | Which projects use the tool that caused the March 2026 payout delay? | Graph | Refused | Correct | Graph |
 | g2 | Which decisions did Marcus Hale approve, and for which projects? | Graph | Correct | Correct | Tie |
 | g3 | Who manages the teams that own the services affected by incidents in 2026? | Graph | Refused | Correct | Graph |
-| g4 | Who worked on the 2026 SOC 2 audit and also on a project that uses Kafka? | Graph | Refused | Correct | Graph |
+| g4 | Who worked on the 2026 SOC 2 audit and also on a project that uses Kafka? | Graph | Wrong (no overlap) | Correct | Graph |
 | v1 | Why did the team choose PostgreSQL over DynamoDB for the payout ledger? | Vector | Correct | Refused | Vector |
-| v2 | What caused the July 2026 dashboard outage, and what follow-ups were agreed? | Vector | Partial (67%) | Partial (67%) | Neither |
+| v2 | What caused the July 2026 dashboard outage, and what follow-ups were agreed? | Vector | Correct | Partial (67%) | Vector |
 | v3 | What problem was the Employer File Ingestion v2 project meant to solve? | Vector | Correct | Refused | Vector |
-| b1 | Who worked on the most recent SOC 2 audit, and what tools did it use? | Tie | Partial (57%) | Correct | Graph |
+| b1 | Who worked on the most recent SOC 2 audit, and what tools did it use? | Tie | Correct | Correct | Tie |
 | b2 | Who leads the Observability Migration? | Tie | Correct | Correct | Tie |
 | b3 | Who was the incident commander for the May 2026 employer file incident? | Tie | Correct | Correct | Tie |
 
-Results are from the final run (run 4). A "Refused" answer means the system said it could not find the answer. "Partial" means some key facts were missing. The expected winner matched on 7 of 10 questions.
+Results are from the final run (run 5). A "Refused" answer means the system said it could not find the answer. "Partial" means some key facts were missing. "Wrong" is a vector answer that names the right person and then draws the wrong conclusion; I marked it incorrect by hand, although the automatic key-fact check passed it. The expected winner matched on 9 of 10 questions.
 
 ### Summary
 
 | Measure | Vector | Graph |
 | --- | --- | --- |
-| Accuracy (all 10) | 50% (5/10) | 70% (7/10) |
+| Accuracy (all 10) | 70% (7/10) | 70% (7/10) |
 | Accuracy: graph questions | 25% (1/4) | 100% (4/4) |
-| Accuracy: vector questions | 67% (2/3) | 0% (0/3) |
-| Faithfulness (target 90%) | 100% (7/7 answered) | 100% (8/8 answered) |
-| Median / max latency (target under 30 s) | 1.2 s / 2.5 s | 3.2 s / 4.7 s |
+| Accuracy: vector questions | 100% (3/3) | 0% (0/3) |
+| Faithfulness (target 90%) | 100% (8/8 answered) | 100% (8/8 answered) |
+| Median / max latency (target under 30 s) | 1.4 s / 3.0 s | 3.1 s / 4.8 s |
 
-> Faithfulness is judged by the same model that writes the answers, so it may be lenient. Refusals are not judged. A single run can move a vector rate by 10 to 20 points: the vector flow didn't change between runs 2 and 3, yet three of its answers did (accuracy 70% in run 2, 50% in runs 3 and 4).
+> Faithfulness is judged by the same model that writes the answers, so it may be lenient. Refusals are not judged. Runs 3 and 4 had an empty vector index, so their vector numbers are not valid; run 5 repeats run 4 with the index rebuilt (see section 9). The sample is small, and one question moves a rate by 10 points.
 
 ## 8. Analysis: when each approach wins
 
-**The graph won the questions that join facts across documents.** It answered all four graph questions in the final run. Vector refused g1, g3 and g4: no set of five passages stated the whole chain (incident, tool, projects; or incident, service, team, manager), so the relevance check said no. In run 2, vector did answer g4, but it named the right person and concluded that nobody overlaps, so I marked it wrong by hand. Substring scoring alone had passed it.
+**The graph won the questions that join facts across documents.** It answered all four graph questions in the final run. Vector refused g1 and g3, and got g4 wrong. For g1, the top 5 passages were all from the incident document. They name Kafka as the cause, but the projects that use Kafka are in other documents that never mention the March delay, so no search on the question's words finds them. The relevance check said no, which is the correct call. For g4, vector named the right person (Elena Petrova) and then concluded that nobody overlaps, so I marked it wrong by hand; the automatic key-fact check had passed it.
 
-**Vector won, or the graph correctly refused, on prose reasoning.** For v1 (why PostgreSQL over DynamoDB) and v3 (what problem a project solved), vector answered and the graph refused. The graph holds who and what, not why, and the prompt tells it to say so. That refusal is the intended behavior. For v2 (cause of the outage and the follow-ups), both systems got two of three key facts, so neither won.
+**Vector won, or the graph correctly refused, on prose reasoning.** For v1 (why PostgreSQL over DynamoDB), v2 (cause of the outage and its follow-ups) and v3 (what problem a project solved), vector answered correctly. The graph refused v1 and v3 and got two of three key facts on v2. The graph holds who and what, not why, and the prompt tells it to say so. That refusal is the intended behavior.
 
-**Single facts mostly tied.** b2 and b3 tied. b1 (who worked on the audit and what tools it used) went to the graph, because the vector answer listed only some of the people.
+**Single facts tied.** b1, b2 and b3 all tied.
 
-**Predictions that were wrong.** I predicted g2 as a graph win, and it was a tie, because vector finds the three decisions in one meeting note. I predicted v2 as a vector win, and it was neither. I predicted b1 as a tie, and the graph won. Two of those three are questions where the answer spans a list of people or facts.
+**One prediction was wrong.** I predicted g2 as a graph win, and it was a tie, because vector finds all three decisions in one meeting note. The other nine winners matched.
 
 **What failed in each system.**
 
-- **Vector:** refuses multi-document joins; its answer quality changes between identical runs; early on it couldn't tell which project a chunk belonged to (section 9).
+- **Vector:** refuses multi-document joins, and answers only partly when a question names no entity. On the held-out set it scored 0 of 4: it answered h1 and h2 partly (50% and 25% of the key facts) and refused h3 and h4. Early on, it couldn't tell which project a chunk belonged to (section 9).
 - **Graph:** refuses anything that asks why; needed three hops instead of two for chains such as incident to manager; and 5 of its 12 answers across both question sets still cite a relationship (such as `Team:Payments`) instead of a node name, which the app reports as unverified.
 - **Evaluation:** the sample is 10 questions, scoring is by substring, and the judge is the answering model. A difference of one question is noise.
 
@@ -211,3 +211,34 @@ Run 2 left g3 refused by both systems. I traced it: even with the right incident
 
 Three hops fixed g3 and two held-out questions, at about one more second of latency, and I changed the spec to match. The citation rule cut unverified graph citations from 9 of 12 answers to 5 of 12. I stopped there instead of tuning the wording further. I planned a third change, linking a whole category of entities from a question that names none, and dropped it: the held-out questions already passed without it, and g3 was the only evidence. g3 motivated the depth change, so the main-set gain is optimistic; the held-out result is the fairer one.
 
+### Run 5: the empty index
+
+While I was explaining why vector refused g1, I printed each half of the hybrid retriever and found that the embedding half returned nothing. The Chroma collection held 0 chunks, although the index record still said 94. I don't know when or why it emptied. Runs 3 and 4 had therefore used keyword search only for vector, which is why vector fell from 70% to 50% with no code change. I had blamed run-to-run noise, and that was wrong. I rebuilt the index, made the startup check compare the stored chunk count with the record, and reran everything.
+
+| Run | Vector (main) | Graph (main) | Vector (held-out) | Graph (held-out) |
+| --- | --- | --- | --- | --- |
+| 4 (index empty) | 50% (5/10), not valid | 70% (7/10) | 0% (0/4), not valid | 100% (4/4) |
+| 5 (index rebuilt) | 70% (7/10) | 70% (7/10) | 0% (0/4) | 100% (4/4) |
+
+The graph numbers did not change, which fits: the graph flow doesn't use the vector index.
+
+## 10. Learnings and observations
+
+- **Fix the index before blaming the architecture.** The biggest gain came from a plain indexing fix. Vector went from 30% to 70% by giving each chunk its title. In the final run, the two systems tie overall at 70%, and each wins on a different kind of question.
+- **Check that every part of the pipeline works before you explain a result.** Vector dropped 20 points with no code change, and I called it noise. The cause was an empty vector index, found only when I printed each retriever separately. The startup check now compares the stored chunk count with the record, so this fails loudly.
+- **Write predictions down first.** In the final run, nine of ten winners matched what I predicted before the build. In earlier runs several predictions failed (for example, I expected the category-linking change to be needed, and it wasn't). A prediction on paper made each miss visible instead of something I explained away afterward.
+- **Refusal is a feature to measure.** The graph refusing "why" questions and vector refusing joins are both correct behavior, and the accuracy numbers alone hide that. I report refusals separately.
+- **Scoring needs a human in the loop.** Substring matching passed a wrong answer (g4) twice. The report keeps a manual override column so the correction is visible and not silent.
+- **Don't tune to the questions.** Every change had to be one I'd make for any question. A held-out set and the decision to drop the category-linking change came from that rule.
+- **Keep the model out of the tests.** All 130 tests use fakes. That let me change the flows quickly, and the live runs checked the behavior only at the end. The tests could not see the empty index, because they build their own.
+- **Plan, then build, one milestone at a time.** Claude Code worked best with a plan I approved before it wrote code. Its mistakes (the Python 3.13 pin, an unbounded retriever, a crash on a missing output folder) were small and each was caught by a test or a run.
+- **Know where your servers are.** One run stalled for 14 minutes because the model host was unreachable. A readable error message for the embedding server was worth adding.
+
+## 11. Next steps
+
+- Extract the graph from the documents with an LLM and measure how close it gets to the true graph.
+- Add a health check to the evaluation report: chunks stored, and results returned by each retriever.
+- Cite nodes the same way every time: the remaining unverified graph citations are `Type:Name` pairs.
+- Run each question several times and report a range, so one run doesn't decide a result.
+- Hybrid GraphRAG: give the model both the subgraph and the top passages.
+- Turn the 10 questions into a regression evaluation in Week 4.

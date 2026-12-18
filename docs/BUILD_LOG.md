@@ -266,3 +266,25 @@ Expected winner matched on 4 of 10 questions.
 - Open `eval/heldout/results_v4.md` and read the h3 and h4 answers.
 - The expected-winner hypotheses for the held-out set were wrong for vector (it refused all four). Decide whether you want that set kept as is.
 - Try the three-hop questions in the app.
+
+## Milestone 9 correction: the vector index was empty
+
+**What happened.** While explaining why vector refused g1, I printed each half of the hybrid retriever. The embedding half returned nothing, and the Chroma collection held 0 chunks. `data/index_meta.json` still said 94. I don't know when or why the collection emptied. A vector data file from the December 17 build was still on disk, but the Chroma database listed no chunks.
+
+**What it invalidated.** The vector numbers in v3, v4 and the held-out v2, v3 and v4 runs came from keyword search only. The graph numbers are unaffected. The Milestone 9 entry and the README blamed "run-to-run noise" for vector changing between v2 and v3. That explanation was wrong, and both are corrected.
+
+**What changed**
+- Rebuilt the index with `uv run python -m rag.ingest`: 21 documents, 94 chunks.
+- `check_index` now compares the chunks stored in Chroma with the index record and raises a readable `IndexMismatchError` that says to re-run ingest. 2 new tests; 130 pass.
+- Reran everything as v5 (`eval/results_v5.*`, `eval/heldout/results_v5.*`). The v3 and v4 files stay as recorded.
+- Applied `manual_correct=no` to the v5 vector answer for g4. It names Elena Petrova and then concludes that no overlap exists, the same false positive as in v2.
+
+**v5 results (same code as v4)**
+- Main set: vector 70% (7/10), graph 70% (7/10). Expected winner matched on 9 of 10 questions; the miss is g2, a tie.
+- Vector is correct on v1, v2, v3, b1, b2, b3 and g2. It still refuses g1 and g3 and gets g4 wrong.
+- Held-out: graph 100% (4/4), vector 0% (0/4). Vector answered h1 and h2 partly (recall 50% and 25%) and refused h3 and h4.
+- With embeddings working, the top 5 for the g1 question are all incident chunks. The Kafka project documents still don't appear, so the g1 refusal stands.
+
+**Check by hand**
+- Open `eval/results_v5.md` and read the g4 vector answer.
+- Decide whether to keep the `manual_correct=no` on g4.

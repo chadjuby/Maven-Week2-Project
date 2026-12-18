@@ -71,3 +71,31 @@ def test_index_from_an_older_chunk_format_blocks_retrieval(tmp_path):
         meta_path.write_text(json.dumps(meta))
         with pytest.raises(IndexMismatchError, match="older chunk format"):
             build_hybrid_retriever(make_settings(), fake, tmp_path)
+
+
+def test_empty_vector_store_blocks_retrieval(tmp_path):
+    import json
+    import shutil
+
+    fake = PrefixedEmbeddings(FakeEmbeddings())
+    ingest.build_index(make_settings(), fake, data_dir=tmp_path)
+    check_index(make_settings(), tmp_path)  # a healthy index passes
+    shutil.rmtree(tmp_path / "chroma")  # the record still says 94 chunks, the store is gone
+    with pytest.raises(IndexMismatchError, match="holds 0 chunks"):
+        check_index(make_settings(), tmp_path)
+    with pytest.raises(IndexMismatchError, match="rag.ingest"):
+        build_hybrid_retriever(make_settings(), fake, tmp_path)
+    assert json.loads((tmp_path / "index_meta.json").read_text())["chunks"] > 0
+
+
+def test_store_with_fewer_chunks_than_recorded_blocks_retrieval(tmp_path):
+    import json
+
+    fake = PrefixedEmbeddings(FakeEmbeddings())
+    ingest.build_index(make_settings(), fake, data_dir=tmp_path)
+    meta_path = tmp_path / "index_meta.json"
+    meta = json.loads(meta_path.read_text())
+    meta["chunks"] += 5
+    meta_path.write_text(json.dumps(meta))
+    with pytest.raises(IndexMismatchError, match="holds"):
+        check_index(make_settings(), tmp_path)

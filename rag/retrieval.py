@@ -71,6 +71,20 @@ def read_meta(data_dir: Path = DATA_DIR) -> dict:
     return json.loads(path.read_text())
 
 
+def stored_chunk_count(data_dir: Path = DATA_DIR) -> int:
+    """Number of chunks actually stored in Chroma (0 if the store or collection is missing)."""
+    chroma_dir = data_dir / "chroma"
+    if not chroma_dir.exists():
+        return 0
+    import chromadb
+
+    try:
+        client = chromadb.PersistentClient(path=str(chroma_dir))
+        return client.get_collection(COLLECTION).count()
+    except Exception:  # missing collection or unreadable store: treat as empty
+        return 0
+
+
 def check_index(settings: Settings, data_dir: Path = DATA_DIR) -> dict:
     """Return the index metadata, or raise if the index is missing or built with another model."""
     meta = read_meta(data_dir)
@@ -82,6 +96,12 @@ def check_index(settings: Settings, data_dir: Path = DATA_DIR) -> dict:
     if meta.get("chunk_format") != CHUNK_FORMAT:
         raise IndexMismatchError(
             "The index was built with an older chunk format. Re-run: uv run python -m rag.ingest"
+        )
+    stored = stored_chunk_count(data_dir)
+    if stored != meta.get("chunks"):
+        raise IndexMismatchError(
+            f"The vector store holds {stored} chunks but the index record says {meta.get('chunks')}. "
+            "Without them, only keyword search works. Re-run: uv run python -m rag.ingest"
         )
     return meta
 

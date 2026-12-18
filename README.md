@@ -81,7 +81,7 @@ The evaluation sends 10 questions through both systems: 4 that need joins (graph
 
 **The one change between v1 and v2.** Ingest used to strip headings and keep them only as metadata, so neither BM25 nor the embeddings saw a document's title. A chunk that said "Lead: Dev Patel" never named the project it belonged to. Adding `Title > Section` to the start of each chunk changed five vector answers and made none worse. Four moved from wrong or refused to correct. The fifth, g4, moved from a refusal to an answer that names the right person but draws the wrong conclusion. The graph results didn't change.
 
-**Which system won.** The expected winner matched on 8 of 10 questions in v2 (4 of 10 in v1).
+**Which system won.** The expected winner matched on 9 of 10 questions in v5 (8 of 10 in v2, 4 of 10 in v1). The one miss is g2, a tie where I expected the graph.
 
 | Question type | Result in v2 |
 |---|---|
@@ -100,12 +100,15 @@ Two graph changes followed the v2 run, each measured on its own. A second set of
 | Run | Change | Main graph | Main vector | Held-out graph | Held-out vector |
 |---|---|---|---|---|---|
 | v2 | Baseline | 60% (6/10) | 70% (7/10) | 50% (2/4) | 0% (0/4) |
-| v3 | Expand 3 hops instead of 2 | 70% (7/10) | 50% (5/10) | 100% (4/4) | 0% (0/4) |
-| v4 | Cite node names only | 70% (7/10) | 50% (5/10) | 100% (4/4) | 0% (0/4) |
+| v3 | Expand 3 hops instead of 2 | 70% (7/10) | 50% (5/10) * | 100% (4/4) | 0% (0/4) * |
+| v4 | Cite node names only | 70% (7/10) | 50% (5/10) * | 100% (4/4) | 0% (0/4) * |
+| v5 | Same code as v4, vector index rebuilt | 70% (7/10) | 70% (7/10) | 100% (4/4) | 0% (0/4) |
+
+\* Invalid for vector. The Chroma index was empty during v3 and v4 (and the held-out v2 run), so the vector flow used keyword search only. The graph columns are unaffected.
 
 - **Three hops.** Questions such as "who manages the team that owns the service affected by this incident?" sit three relationships from the named entity. At two hops the graph refused h3 and h4. At three it answers both, and it also answers g3. Median latency rose by about a second (2.8 to 3.3 seconds on the main set).
 - **Citation format.** Answers with citations that don't match a retrieved node fell from 9 of 12 to 5 of 12. The remaining ones cite `Type:Name` pairs such as `Team:Payments`.
-- **Vector noise.** The vector flow did not change between v2 and v3, yet its answers to g4, v2 and b1 changed. The model gives different answers on repeat runs, so a single run can move a rate by 10 to 20 points.
+- **The empty index.** Vector fell from 70% in v2 to 50% in v3 although its code didn't change. I first blamed run-to-run model noise. That was wrong: the Chroma collection held 0 chunks, so the hybrid retriever returned keyword results only. I don't know when or why it emptied. After `uv run python -m rag.ingest`, v5 gives 70% (7/10). `check_index` now compares the stored chunk count with the index record and stops with a readable message if they differ.
 - **Not tested.** Linking a whole category from a question that names no entity ("incidents in 2026"). g3 passed without it, because the linker already returned all three incidents. I didn't change that prompt, because nothing in the held-out set needed it.
 - **Bias to know about.** g3 motivated the depth change, so the main-set gain is optimistic. The held-out gain is the fairer number.
 

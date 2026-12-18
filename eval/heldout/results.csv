@@ -1,12 +1,29 @@
 id,category,system,question,answer,citations,unverified_citations,refused,recall,correct_auto,manual_correct,correct,faithful_auto,faithful_reason,manual_faithful,faithful,retrieval_hit,latency,error,llm_model,embed_model
-h1,graph,vector,Who manages each of the teams?,I couldn't find this in the documents.,,,yes,0.00,no,,no,n/a,Refused: no claims to check.,,n/a,yes,0.53,,Strata-Qwen4,nomic-embed-text
+h1,graph,vector,Who manages each of the teams?,"**Managers listed in the passages:**
+
+- **Integrations team** — Sam Whitaker (product manager: Aisha Bello, shared with Payments) [team_integrations.md#Integrations team]
+- **Member Experience team** — Tom Reilly [team_member_experience.md#Member Experience team]
+
+**Missing:** No manager is given for the **Payments** team. The passages only mention Payments indirectly — Aisha Bello is shared with Payments as PM [team_integrations.md#Integrations team], and Priya moved from Payments to work on payout-service [project_reimbursement_approval_automation.md#What we built] — but no Payments manager is named.",team_integrations.md#Integrations team; team_member_experience.md#Member Experience team; project_reimbursement_approval_automation.md#What we built,,no,0.50,no,,no,yes,"All named managers, the shared PM detail, and Priya's move from Payments are stated in the context, and the note about the missing Payments manager is an absence claim.",,yes,yes,1.93,,Strata-Qwen4,nomic-embed-text
 h1,graph,graph,Who manages each of the teams?,"- **Integrations** — managed by Sam Whitaker [Sam Whitaker]
 - **Member Experience** — managed by Tom Reilly [Tom Reilly]
 - **Payments** — managed by Maya Chen [Maya Chen]
 - **Platform** — managed by Dev Patel [Dev Patel]
 
-Note: the facts also show Aisha Bello supporting both Integrations and Payments in a product manager role, but no ""manages"" relationship is recorded for her [Aisha Bello].",Sam Whitaker; Tom Reilly; Maya Chen; Dev Patel; Aisha Bello,,no,1.00,yes,,yes,yes,Each team-manager pairing and the note about Aisha Bello's SUPPORTS-only relationship match the context exactly.,,yes,yes,3.42,,Strata-Qwen4,nomic-embed-text
-h2,graph,vector,Which tools do the services use?,I couldn't find this in the documents.,,,yes,0.00,no,,no,n/a,Refused: no claims to check.,,n/a,yes,0.84,,Strata-Qwen4,nomic-embed-text
+Note: the facts also show Aisha Bello supporting both Integrations and Payments in a product manager role, but no ""manages"" relationship is recorded for her [Aisha Bello].",Sam Whitaker; Tom Reilly; Maya Chen; Dev Patel; Aisha Bello,,no,1.00,yes,,yes,yes,Each team-manager pairing and the note about Aisha Bello's SUPPORTS-only relationship match the context exactly.,,yes,yes,3.51,,Strata-Qwen4,nomic-embed-text
+h2,graph,vector,Which tools do the services use?,"The passages only name tools for one specific service and for shared infrastructure — not for services in general.
+
+**Named service**
+- **payout-service** (Payments) runs on **PostgreSQL**, since the ledger rewrite this year; before that, payouts were tracked in a set of **DynamoDB** tables that were hard to reconcile [team_payments.md#What we own].
+
+**Shared infrastructure / tooling**
+- Platform runs cloud accounts, networking, deployment pipelines, monitoring and on-call rotation tooling; infrastructure is defined in **Terraform**, with changes going through **pull requests** [team_platform.md#What we do].
+- Observability is moving from **Datadog** to a self-hosted **Grafana** stack for metrics, logs and alerts, with the stack and all dashboards defined in Terraform [project_observability_migration.md#What we're doing].
+
+**What's missing**
+- No tools are listed for the Integrations team's services (only that new employer file formats require a sample file and schema before onboarding, and production files are not hand-edited) [team_integrations.md#Working agreements].
+- No tools are listed for Member Experience's services (applying for a benefit, uploading receipts, tracking reimbursement status) [team_member_experience.md#What we do].
+- No other individual services besides payout-service are named anywhere in the passages.",team_payments.md#What we own; team_platform.md#What we do; project_observability_migration.md#What we're doing; team_integrations.md#Working agreements; team_member_experience.md#What we do,,no,0.25,no,,no,yes,"Every claim about payout-service, Platform's Terraform/PR workflow, the Datadog-to-Grafana migration, and the absence of tools for Integrations and Member Experience is directly supported by the cited passages.",,yes,yes,3.96,,Strata-Qwen4,nomic-embed-text
 h2,graph,graph,Which tools do the services use?,"Service → tool usage as recorded:
 
 - **approval-engine** — Kafka [approval-engine]
@@ -14,13 +31,13 @@ h2,graph,graph,Which tools do the services use?,"Service → tool usage as recor
 - **member-web** — React [member-web]
 - **payout-service** — PostgreSQL [payout-service]
 
-Note: the facts also record tool usage at the project level (e.g. Terraform for Payout Ledger Rewrite, Member Dashboard Redesign, Observability Migration and SOC 2 Type II Audit 2026), but no other service-to-tool links are given.",approval-engine; file-ingest; member-web; payout-service,,no,1.00,yes,,yes,yes,"All service-to-tool links and the project-level Terraform usages match the context exactly, and the note about no other service links is accurate.",,yes,yes,2.71,,Strata-Qwen4,nomic-embed-text
-h3,graph,vector,Which teams own the services affected by incidents that Nora Lindqvist commanded?,I couldn't find this in the documents.,,,yes,0.00,no,,no,n/a,Refused: no claims to check.,,n/a,yes,0.64,,Strata-Qwen4,nomic-embed-text
+Note: the facts also record tool usage at the project level (e.g. Terraform for Payout Ledger Rewrite, Member Dashboard Redesign, Observability Migration and SOC 2 Type II Audit 2026), but no other service-to-tool links are given.",approval-engine; file-ingest; member-web; payout-service,,no,1.00,yes,,yes,yes,"All service-to-tool links and the project-level Terraform usages match the context exactly, and the note about no other service links is accurate.",,yes,yes,2.77,,Strata-Qwen4,nomic-embed-text
+h3,graph,vector,Which teams own the services affected by incidents that Nora Lindqvist commanded?,I couldn't find this in the documents.,,,yes,0.00,no,,no,n/a,Refused: no claims to check.,,n/a,yes,0.71,,Strata-Qwen4,nomic-embed-text
 h3,graph,graph,Which teams own the services affected by incidents that Nora Lindqvist commanded?,"Nora Lindqvist commanded only the March 2026 payout delay [Nora Lindqvist], which affected two services [March 2026 payout delay]:
 
 - **approval-engine** — owned by Team:Integrations [Team:Integrations]
 - **payout-service** — owned by Team:Payments [Team:Payments]
 
-(Note: she responded to the July 2026 dashboard outage, but did not command it [Nora Lindqvist].)",Nora Lindqvist; March 2026 payout delay,Team:Integrations; Team:Payments,no,1.00,yes,,yes,yes,"Every claim — Nora's sole command of the March 2026 payout delay, its two affected services and their owning teams, and her responder (not commander) role in the July outage — matches the context.",,yes,yes,3.01,,Strata-Qwen4,nomic-embed-text
-h4,graph,vector,Who manages the team that owns the service affected by the July 2026 dashboard outage?,I couldn't find this in the documents.,,,yes,0.00,no,,no,n/a,Refused: no claims to check.,,n/a,yes,0.45,,Strata-Qwen4,nomic-embed-text
-h4,graph,graph,Who manages the team that owns the service affected by the July 2026 dashboard outage?,"The July 2026 dashboard outage affected the **member-web** service [July 2026 dashboard outage], which is owned by the **Member Experience** team [Team:Member Experience]. That team is managed by **Tom Reilly**, an Engineering Manager [Tom Reilly].",July 2026 dashboard outage; Tom Reilly,Team:Member Experience,no,1.00,yes,,yes,yes,"Each claim — the outage affecting member-web, Member Experience owning it, and Tom Reilly managing that team as an Engineering Manager — is directly stated in the context.",,yes,yes,2.63,,Strata-Qwen4,nomic-embed-text
+(Note: she responded to the July 2026 dashboard outage, but did not command it [Nora Lindqvist].)",Nora Lindqvist; March 2026 payout delay,Team:Integrations; Team:Payments,no,1.00,yes,,yes,yes,"Every claim — Nora's sole command of the March 2026 payout delay, its two affected services and their owning teams, and her responder (not commander) role in the July outage — matches the context.",,yes,yes,3.05,,Strata-Qwen4,nomic-embed-text
+h4,graph,vector,Who manages the team that owns the service affected by the July 2026 dashboard outage?,I couldn't find this in the documents.,,,yes,0.00,no,,no,n/a,Refused: no claims to check.,,n/a,yes,0.50,,Strata-Qwen4,nomic-embed-text
+h4,graph,graph,Who manages the team that owns the service affected by the July 2026 dashboard outage?,"The July 2026 dashboard outage affected the **member-web** service [July 2026 dashboard outage], which is owned by the **Member Experience** team [Team:Member Experience]. That team is managed by **Tom Reilly**, an Engineering Manager [Tom Reilly].",July 2026 dashboard outage; Tom Reilly,Team:Member Experience,no,1.00,yes,,yes,yes,"Each claim — the outage affecting member-web, Member Experience owning it, and Tom Reilly managing that team as an Engineering Manager — is directly stated in the context.",,yes,yes,2.61,,Strata-Qwen4,nomic-embed-text

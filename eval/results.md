@@ -1,6 +1,6 @@
 # Evaluation results
 
-Chat model: `Strata-Qwen4` · Embedding model: `nomic-embed-text` · Generated 2026-12-18 10:06
+Chat model: `Strata-Qwen4` · Embedding model: `nomic-embed-text` · Generated 2026-12-18 16:20
 
 Faithfulness is judged by the same chat model that wrote the answers, so it may be lenient about its own claims. Refusals are not judged and are left out of the faithfulness rate. `n/a` retrieval hits (no key fact is a graph node) are left out of the hit rate.
 
@@ -8,19 +8,19 @@ Faithfulness is judged by the same chat model that wrote the answers, so it may 
 
 | System | Group | Questions | Accuracy | Faithfulness | Retrieval hit | Refusals | Errors | Median s | Max s |
 |---|---|---|---|---|---|---|---|---|---|
-| vector | graph | 4 | 25% (1/4) | 100% (1/1) | 100% (4/4) | 3 | 0 | 1.1 | 2.5 |
-| vector | vector | 3 | 67% (2/3) | 100% (3/3) | 100% (3/3) | 0 | 0 | 1.5 | 1.8 |
-| vector | both | 3 | 67% (2/3) | 100% (3/3) | 100% (3/3) | 0 | 0 | 0.9 | 2.5 |
-| vector | all | 10 | 50% (5/10) | 100% (7/7) | 100% (10/10) | 3 | 0 | 1.2 | 2.5 |
-| graph | graph | 4 | 100% (4/4) | 100% (4/4) | 100% (4/4) | 0 | 0 | 3.9 | 4.7 |
-| graph | vector | 3 | 0% (0/3) | 100% (1/1) | 100% (1/1) | 2 | 0 | 1.7 | 3.3 |
-| graph | both | 3 | 100% (3/3) | 100% (3/3) | 100% (3/3) | 0 | 0 | 2.3 | 4.4 |
-| graph | all | 10 | 70% (7/10) | 100% (8/8) | 100% (8/8) | 2 | 0 | 3.2 | 4.7 |
+| vector | graph | 4 | 25% (1/4) | 100% (2/2) | 100% (4/4) | 2 | 0 | 1.8 | 3.0 |
+| vector | vector | 3 | 100% (3/3) | 100% (3/3) | 100% (3/3) | 0 | 0 | 1.6 | 2.3 |
+| vector | both | 3 | 100% (3/3) | 100% (3/3) | 100% (3/3) | 0 | 0 | 1.1 | 2.1 |
+| vector | all | 10 | 70% (7/10) | 100% (8/8) | 100% (10/10) | 2 | 0 | 1.4 | 3.0 |
+| graph | graph | 4 | 100% (4/4) | 100% (4/4) | 100% (4/4) | 0 | 0 | 3.9 | 4.8 |
+| graph | vector | 3 | 0% (0/3) | 100% (1/1) | 100% (1/1) | 2 | 0 | 1.8 | 3.3 |
+| graph | both | 3 | 100% (3/3) | 100% (3/3) | 100% (3/3) | 0 | 0 | 2.2 | 4.4 |
+| graph | all | 10 | 70% (7/10) | 100% (8/8) | 100% (8/8) | 2 | 0 | 3.1 | 4.8 |
 
 ## Targets
 
-- **vector**: faithfulness 100% (7/7) vs target 90% (met); max latency 2.5 s vs target 30 s (met).
-- **graph**: faithfulness 100% (8/8) vs target 90% (met); max latency 4.7 s vs target 30 s (met).
+- **vector**: faithfulness 100% (8/8) vs target 90% (met); max latency 3.0 s vs target 30 s (met).
+- **graph**: faithfulness 100% (8/8) vs target 90% (met); max latency 4.8 s vs target 30 s (met).
 
 ## Winner per question
 
@@ -31,13 +31,13 @@ Faithfulness is judged by the same chat model that wrote the answers, so it may 
 | g3 | graph | graph | graph | yes |
 | g4 | graph | graph | graph | yes |
 | v1 | vector | vector | vector | yes |
-| v2 | vector | neither | vector | no |
+| v2 | vector | vector | vector | yes |
 | v3 | vector | vector | vector | yes |
-| b1 | both | graph | tie | no |
+| b1 | both | tie | tie | yes |
 | b2 | both | tie | tie | yes |
 | b3 | both | tie | tie | yes |
 
-Expected winner matched on 7 of 10 questions.
+Expected winner matched on 9 of 10 questions.
 
 ## Per question
 
@@ -47,8 +47,8 @@ Expected: The delay was caused by Kafka. Kafka is used by Employer File Ingestio
 
 | System | Correct | Recall | Faithful | Refused | Retrieval hit | Seconds |
 |---|---|---|---|---|---|---|
-| vector | no | 0.00 | n/a | yes | yes | 0.89 |
-| graph | yes | 1.00 | yes | no | yes | 3.20 |
+| vector | no | 0.00 | n/a | yes | yes | 0.81 |
+| graph | yes | 1.00 | yes | no | yes | 3.18 |
 
 **vector**: I couldn't find this in the documents.
 *Judge*: Refused: no claims to check.
@@ -68,19 +68,19 @@ Expected: ADR-012 (Payout Ledger Rewrite), ADR-018 (Observability Migration) and
 
 | System | Correct | Recall | Faithful | Refused | Retrieval hit | Seconds |
 |---|---|---|---|---|---|---|
-| vector | yes | 1.00 | yes | no | yes | 2.51 |
-| graph | yes | 1.00 | yes | no | yes | 3.19 |
+| vector | yes | 1.00 | yes | no | yes | 2.74 |
+| graph | yes | 1.00 | yes | no | yes | 3.09 |
 
-**vector**: Marcus Hale approved three decisions:
+**vector**: **Decisions Marcus Hale approved (per the passages):**
 
-1. **ADR-012 — Database for the payout ledger.** Approved at the 2026-02-10 architecture review, where he chaired the meeting; Payments will start the migration in March [meeting_2026_02_10_architecture_review.md#1. ADR-012: Database for the payout ledger]. The passage doesn't name a formal project label for this one beyond the payout ledger database.
+| Decision | Project |
+|---|---|
+| ADR-012: Database for the payout ledger — approved at the 2026-02-10 architecture review; Payments to start migration in March [meeting_2026_02_10_architecture_review.md#1. ADR-012: Database for the payout ledger] | Not stated in the passages (the ADR concerns the payout ledger) |
+| ADR-021: Vanta for SOC 2 evidence collection — Accepted 2026-06-03, proposed by Rachel Adams [adr_021_vanta.md#ADR-021: Vanta for SOC 2 evidence collection] | SOC 2 Type II Audit 2026 [adr_021_vanta.md#ADR-021: Vanta for SOC 2 evidence collection] |
+| ADR-018: Move observability from Datadog to Grafana — Accepted 2026-04-22, proposed by Dev Patel [adr_018_datadog_to_grafana.md#ADR-018: Move observability from Datadog to Grafana] | Observability Migration [adr_018_datadog_to_grafana.md#ADR-018: Move observability from Datadog to Grafana] |
 
-2. **ADR-018 — Move observability from Datadog to Grafana.** Accepted 2026-04-22, proposed by Dev Patel, approved by Marcus Hale — Project: **Observability Migration** [adr_018_datadog_to_grafana.md#ADR-018: Move observability from Datadog to Grafana].
-
-3. **ADR-021 — Vanta for SOC 2 evidence collection.** Accepted 2026-06-03, proposed by Rachel Adams, approved by Marcus Hale — Project: **SOC 2 Type II Audit 2026** [adr_021_vanta.md#ADR-021: Vanta for SOC 2 evidence collection]. The decision is to keep using Vanta (as in the 2025 Type I audit) and connect it to cloud accounts and code repositories for automatic evidence collection [adr_021_vanta.md#Decision].
-
-Note: the passages list only these three approvals; there may be other decisions Marcus Hale approved that aren't covered here.
-*Judge*: Every claim about the three ADRs, their dates, proposers, approvers, projects, and the ADR-012 outcome is directly supported by the context, and the closing note only flags a limitation.
+**Missing / not covered:** ADR-020 (the dual-approval rule arising from the SOC 2 finding) is mentioned, but the passages do not say who approved it [project_soc2_type2_2026.md#Findings]. The passages also don't list any other decisions Marcus Hale approved beyond these.
+*Judge*: Every claim about the ADRs, dates, proposers, approvers, and projects matches the context, and the noted gaps are accurate.
 
 **graph**: Marcus Hale (VP of Engineering) approved three decisions:
 
@@ -97,7 +97,7 @@ Expected: Maya Chen (Payments, payout-service), Sam Whitaker (Integrations, file
 
 | System | Correct | Recall | Faithful | Refused | Retrieval hit | Seconds |
 |---|---|---|---|---|---|---|
-| vector | no | 0.00 | n/a | yes | yes | 0.50 |
+| vector | no | 0.00 | n/a | yes | yes | 0.70 |
 | graph | yes | 1.00 | yes | no | yes | 4.71 |
 
 **vector**: I couldn't find this in the documents.
@@ -124,11 +124,18 @@ Expected: Elena Petrova. She worked on the SOC 2 Type II Audit 2026 and led Empl
 
 | System | Correct | Recall | Faithful | Refused | Retrieval hit | Seconds |
 |---|---|---|---|---|---|---|
-| vector | no | 0.00 | n/a | yes | yes | 1.22 |
-| graph | yes | 1.00 | yes | no | yes | 4.68 |
+| vector | no (manual) | 1.00 | yes | no | yes | 3.02 |
+| graph | yes | 1.00 | yes | no | yes | 4.75 |
 
-**vector**: I couldn't find this in the documents.
-*Judge*: Refused: no claims to check.
+**vector**: **No overlap can be established from these passages.**
+
+- The 2026 SOC 2 Type II audit team was Rachel Adams (lead, Compliance), Maya Chen (payments controls), Elena Petrova (data intake controls), and Nora Lindqvist (infrastructure and monitoring controls) [project_soc2_type2_2026.md#Project: SOC 2 Type II Audit 2026].
+- The project that uses Kafka is Reimbursement Approval Automation, where each decision is published as an event on Kafka (ADR-023); the only person named on it is Priya, who joined from Payments to build the payout-service side [project_reimbursement_approval_automation.md#What we built].
+
+Priya is not listed among the SOC 2 audit participants, and none of the four audit participants are named on the Kafka project. The passages do not state who else worked on the reimbursement project, so a shared person can't be confirmed.
+
+One indirect link: the dual-approval rule for payouts over $5,000 (ADR-020) came out of the 2026 SOC 2 audit and was implemented in the reimbursement/payout flow [project_reimbursement_approval_automation.md#What we built] [adr_020_dual_approval.md#Context] — but no individual is credited for that work.
+*Judge*: Every claim about the audit team, the Kafka project, Priya, and the ADR-020 dual-approval link is directly supported by the cited passages, and the answer correctly notes what the context does not state.
 
 **graph**: **Elena Petrova** is the only person who fits both conditions.
 
@@ -148,19 +155,19 @@ Expected: The ledger needs double-entry bookkeeping with multi-row transactions 
 
 | System | Correct | Recall | Faithful | Refused | Retrieval hit | Seconds |
 |---|---|---|---|---|---|---|
-| vector | yes | 1.00 | yes | no | yes | 1.53 |
-| graph | no | 0.00 | n/a | yes | n/a | 1.74 |
+| vector | yes | 1.00 | yes | no | yes | 2.34 |
+| graph | no | 0.00 | n/a | yes | n/a | 1.79 |
 
-**vector**: The team chose PostgreSQL for the payout ledger because:
+**vector**: **Reasons for choosing PostgreSQL (ADR-012):**
 
-- **Transactions and constraints match ledger requirements** — the ledger needs double-entry bookkeeping where every payout writes entries that must balance, written together or not at all [adr_012_postgresql_payout_ledger.md#Context][adr_012_postgresql_payout_ledger.md#Decision].
-- **SQL reporting** removes the custom export Finance depends on, since Finance needs ad hoc reporting across months [adr_012_postgresql_payout_ledger.md#Decision][adr_012_postgresql_payout_ledger.md#Context].
-- **The prior DynamoDB approach was problematic** — payouts were tracked in a set of DynamoDB tables that were hard to reconcile [team_payments.md#What we own].
+- **Correctness/consistency:** PostgreSQL offers full multi-row transactions and constraints that enforce balance at the database level, which matches how a ledger must behave [adr_012_postgresql_payout_ledger.md#Decision][adr_012_postgresql_payout_ledger.md#Options].
+- **Reporting:** Plain SQL reporting removes the custom export job to a warehouse that Finance depends on; with DynamoDB, reporting required that separate export [adr_012_postgresql_payout_ledger.md#Options][adr_012_postgresql_payout_ledger.md#Decision][meeting_2026_02_10_architecture_review.md#1. ADR-012: Database for the payout ledger].
+- **DynamoDB's limitations:** Its transactions are limited in size and number of items [adr_012_postgresql_payout_ledger.md#Options], and the existing set of DynamoDB payout tables was hard to reconcile [team_payments.md#What we own].
 
-Note that DynamoDB is still used for the session store, which needs no reporting [adr_012_postgresql_payout_ledger.md#Decision].
+**Trade-off discussed:** PostgreSQL on the managed service costs a little more than the current DynamoDB tables, but that is offset by removing the export job Finance relies on [meeting_2026_02_10_architecture_review.md#1. ADR-012: Database for the payout ledger].
 
-The decision was formalized in ADR-012, status Accepted, dated 2026-02-10, proposed by Luis Ortega under the Payout Ledger Rewrite project [adr_012_postgresql_payout_ledger.md#ADR-012: PostgreSQL for the payout ledger].
-*Judge*: Every claim about the ledger's double-entry needs, SQL reporting, the prior DynamoDB tables, the session store, and ADR-012's metadata is directly stated in the cited context.
+**Outcome:** Marcus Hale approved ADR-012, with Payments starting the migration in March; Maya confirmed Payments can own the schema migrations [meeting_2026_02_10_architecture_review.md#1. ADR-012: Database for the payout ledger]. DynamoDB remains in use for the session store, which needs no reporting [adr_012_postgresql_payout_ledger.md#Decision].
+*Judge*: Every claim about PostgreSQL's advantages, DynamoDB's limits, the cost trade-off, and the ADR-012 outcome is directly stated in the cited context.
 
 **graph**: I couldn't find this in the knowledge graph.
 *Judge*: Refused: no claims to check.
@@ -171,15 +178,20 @@ Expected: A Terraform change was applied to production from a two-day-old plan t
 
 | System | Correct | Recall | Faithful | Refused | Retrieval hit | Seconds |
 |---|---|---|---|---|---|---|
-| vector | no | 0.67 | yes | no | yes | 1.77 |
-| graph | no | 0.67 | yes | no | yes | 3.33 |
+| vector | yes | 1.00 | yes | no | yes | 1.64 |
+| graph | no | 0.67 | yes | no | yes | 3.30 |
 
-**vector**: **Cause:** The outage was caused by applying an out-of-date Terraform plan to production [incident_2026_07_21_dashboard_outage.md#Root cause].
+**vector**: **Cause:** A Terraform change to the new dashboard's load balancer was applied to production using a plan that was two days old. Because the plan was stale, it removed a listener rule that had been added in the meantime, so traffic stopped reaching member-web [incident_2026_07_21_dashboard_outage.md#What happened]. The incident review summarizes the root cause as applying an out-of-date Terraform plan to production [incident_2026_07_21_dashboard_outage.md#Root cause].
 
-**Context:** The incident (INC-2026-0721) occurred on 2026-07-21, was rated SEV-1, with Grace Kim as incident commander and Nora Lindqvist responding [incident_2026_07_21_dashboard_outage.md#Incident review: July 2026 dashboard outage (INC-2026-0721)]. member-web was down for 47 minutes, during which members could not sign in or see request status [incident_2026_07_21_dashboard_outage.md#Impact].
+**Incident details:** INC-2026-0721, 2026-07-21, SEV-1, incident commander Grace Kim, responder Nora Lindqvist [incident_2026_07_21_dashboard_outage.md#Incident review: July 2026 dashboard outage (INC-2026-0721)].
 
-**Follow-ups:** Not covered — the passages do not state any agreed follow-up actions or remediation items from the incident review.
-*Judge*: Every claim about the cause, incident metadata, and impact matches the context, and the follow-up note only flags absent information.
+**Follow-ups (all marked done):**
+- Production applies must use a plan created in the same pipeline run.
+- Require a second reviewer for load balancer changes.
+- Add a synthetic sign-in check that pages on failure [incident_2026_07_21_dashboard_outage.md#Follow-ups].
+
+**Context:** The outage followed the launch of the Member Dashboard Redesign, which had reduced status questions to support by about a third [project_member_dashboard_redesign.md#Results].
+*Judge*: Every claim about the cause, incident metadata, follow-ups, and the redesign results matches the cited context passages.
 
 **graph**: **Cause:** The July 2026 dashboard outage (2026-07-21, SEV-1) was caused by Terraform — specifically a load balancer change applied to production from a stale plan [July 2026 dashboard outage]. It affected the member-web service [July 2026 dashboard outage], the member-facing web app [member-web].
 
@@ -192,18 +204,18 @@ Expected: The nightly cron script failed silently, needed manual reruns, let one
 
 | System | Correct | Recall | Faithful | Refused | Retrieval hit | Seconds |
 |---|---|---|---|---|---|---|
-| vector | yes | 1.00 | yes | no | yes | 1.15 |
-| graph | no | 0.00 | n/a | yes | n/a | 1.63 |
+| vector | yes | 1.00 | yes | no | yes | 1.14 |
+| graph | no | 0.00 | n/a | yes | n/a | 1.64 |
 
-**vector**: Employer File Ingestion v2 addressed several problems with the old nightly cron script that loaded employer eligibility files [project_employer_file_ingestion_v2.md#Problem]:
+**vector**: Employer File Ingestion v2 addressed several problems with the old nightly cron-based loading of employer eligibility files [project_employer_file_ingestion_v2.md#Problem]:
 
-- **Silent failures:** When a file failed, nobody noticed until members complained they couldn't apply.
-- **Manual recovery:** Retrying a failed load meant running the script by hand.
+- **No visibility into failures:** When a file failed, nobody knew until members complained that they couldn't apply.
+- **Manual recovery:** Retrying meant running the script by hand.
 - **All-or-nothing processing:** A single bad row could block an entire file.
-- **Slow format onboarding:** Adding a new employer format took about three weeks.
+- **Slow onboarding:** Adding a new employer format took about three weeks.
 
-The results section indicates these were addressed: failed files are now visible within minutes, and onboarding a new format takes about a week [project_employer_file_ingestion_v2.md#Results].
-*Judge*: Every listed problem and the stated results are directly supported by the Problem and Results sections of the context.
+The project's results indicate these were largely resolved — failed files are now visible within minutes and new format onboarding takes about a week [project_employer_file_ingestion_v2.md#Results].
+*Judge*: Each listed problem and the stated results match the context, and the hedged conclusion about resolution is consistent with the described build.
 
 **graph**: I couldn't find this in the knowledge graph.
 *Judge*: Refused: no claims to check.
@@ -214,20 +226,22 @@ Expected: Rachel Adams (lead), Maya Chen, Elena Petrova and Nora Lindqvist; it u
 
 | System | Correct | Recall | Faithful | Refused | Retrieval hit | Seconds |
 |---|---|---|---|---|---|---|
-| vector | no | 0.57 | yes | no | yes | 2.55 |
-| graph | yes | 1.00 | yes | no | yes | 4.39 |
+| vector | yes | 1.00 | yes | no | yes | 2.13 |
+| graph | yes | 1.00 | yes | no | yes | 4.40 |
 
-**vector**: **Most recent audit:** SOC 2 Type II Audit 2026 — the company's most recent compliance audit, which checks that controls actually worked over a six-month window [project_soc2_type2_2026.md#Summary].
+**vector**: **Most recent audit: SOC 2 Type II Audit 2026** (June–November 2026, status: Complete) [project_soc2_type2_2026.md#Project: SOC 2 Type II Audit 2026]
 
-**People named:** The passages don't give a full list of audit participants. The only people identified are those on the audit's ADR: Rachel Adams proposed ADR-021 (Vanta for SOC 2 evidence collection) and Marcus Hale approved it [adr_021_vanta.md#ADR-021: Vanta for SOC 2 evidence collection].
+**People:**
+- Lead: Rachel Adams (Compliance) [project_soc2_type2_2026.md#Project: SOC 2 Type II Audit 2026]
+- Engineering owners: Maya Chen (payments controls), Elena Petrova (data intake controls), Nora Lindqvist (infrastructure and monitoring controls) [project_soc2_type2_2026.md#Project: SOC 2 Type II Audit 2026]
 
-**Tools used:**
-- **Vanta** — evidence collection, connected to cloud accounts and code repositories so evidence is collected automatically; it had also been used for the 2025 Type I audit [adr_021_vanta.md#Decision] [project_soc2_type2_2026.md#Summary].
-- **Terraform** — infrastructure evidence came from its change history [project_soc2_type2_2026.md#Summary].
-- **Grafana** — monitoring evidence came from its alert history [project_soc2_type2_2026.md#Summary].
+**Tools:**
+- Vanta for evidence collection, per ADR-021 — kept from the 2025 Type I audit and connected to cloud accounts and code repositories so evidence is collected automatically [project_soc2_type2_2026.md#Summary] [adr_021_vanta.md#Decision]
+- Terraform change history for infrastructure evidence [project_soc2_type2_2026.md#Summary]
+- Grafana alert history for monitoring evidence [project_soc2_type2_2026.md#Summary]
 
-(Note: the earlier 2025 Type I audit used Datadog for monitoring/alerting evidence, not Grafana [project_soc2_type1_2025.md#Summary].)
-*Judge*: Every claim about the audit, named individuals, and tools matches the cited context passages.
+Note: the earlier Type I audit (2025) used Datadog for monitoring/alerting evidence, but that is not the most recent audit [project_soc2_type1_2025.md#Summary].
+*Judge*: Every claim about the 2026 Type II audit, its people, tools, and the 2025 Type I Datadog detail is directly stated in the cited context.
 
 **graph**: **Most recent audit: SOC 2 Type II Audit 2026** (period 2026-06 to 2026-11, status complete) — more recent than SOC 2 Type I Audit 2025 (2025-05 to 2025-09) [SOC 2 Type II Audit 2026][SOC 2 Type I Audit 2025].
 
@@ -248,10 +262,10 @@ Expected: Dev Patel.
 
 | System | Correct | Recall | Faithful | Refused | Retrieval hit | Seconds |
 |---|---|---|---|---|---|---|
-| vector | yes | 1.00 | yes | no | yes | 0.70 |
-| graph | yes | 1.00 | yes | no | yes | 2.25 |
+| vector | yes | 1.00 | yes | no | yes | 0.71 |
+| graph | yes | 1.00 | yes | no | yes | 2.19 |
 
-**vector**: Dev Patel leads the Observability Migration [project_observability_migration.md#Project: Observability Migration]. The project is run by the Platform team, with Nora Lindqvist also working on it [project_observability_migration.md#Project: Observability Migration].
+**vector**: Dev Patel leads the Observability Migration [project_observability_migration.md#Project: Observability Migration]. The Platform team is responsible for it, with Nora Lindqvist also working on it [project_observability_migration.md#Project: Observability Migration].
 *Judge*: All claims about the lead, team, and Nora Lindqvist's involvement match the project context.
 
 **graph**: Dev Patel leads the Observability Migration [Dev Patel], and is the Platform Lead [Dev Patel] managing the Platform team, which runs that project [Dev Patel][Team:Platform].
@@ -265,11 +279,11 @@ Expected: Jordan Brooks.
 
 | System | Correct | Recall | Faithful | Refused | Retrieval hit | Seconds |
 |---|---|---|---|---|---|---|
-| vector | yes | 1.00 | yes | no | yes | 0.95 |
-| graph | yes | 1.00 | yes | no | yes | 2.26 |
+| vector | yes | 1.00 | yes | no | yes | 1.05 |
+| graph | yes | 1.00 | yes | no | yes | 2.25 |
 
-**vector**: Jordan Brooks was the incident commander for INC-2026-0502, the May 2026 employer file rejection (SEV-3, dated 2026-05-02), with Elena Petrova as a responder [incident_2026_05_02_file_rejection.md#Incident review: May 2026 employer file rejection (INC-2026-0502)].
-*Judge*: All details—incident ID, date, severity, commander, and responder—match the context exactly.
+**vector**: The incident commander for the May 2026 employer file rejection (INC-2026-0502) was **Jordan Brooks** [incident_2026_05_02_file_rejection.md#Incident review: May 2026 employer file rejection (INC-2026-0502)]. Elena Petrova was the responder on that incident [incident_2026_05_02_file_rejection.md#Incident review: May 2026 employer file rejection (INC-2026-0502)].
+*Judge*: Both the incident commander (Jordan Brooks) and responder (Elena Petrova) for INC-2026-0502 match the context exactly.
 
 **graph**: Jordan Brooks was the incident commander for the May 2026 employer file rejection [Jordan Brooks]. He is a Software Engineer [Jordan Brooks], and the incident occurred on 2026-05-02 with severity SEV-3 [May 2026 employer file rejection]. The incident affected the file-ingest service and was caused by Airflow, specifically a schema check task skipped after a DAG change [May 2026 employer file rejection].
 *Judge*: Every claim about Jordan Brooks's role and title, the incident's date and severity, and its affected service and cause appears in the context.
