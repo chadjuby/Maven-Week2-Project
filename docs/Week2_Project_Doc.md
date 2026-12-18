@@ -129,15 +129,15 @@ When the relevance check says no, the app returns a fixed refusal without callin
 
 | Milestone | Prompt | Result |
 | --- | --- | --- |
-| 1. Setup | Read CLAUDE.md and SPEC.md, then propose a plan for milestone 1. (Then: "Yes, go ahead with the plan".) | uv project pinned to Python 3.12, a config loader that reads `.env` and never prints the key, and an empty Streamlit page. Claude Code's `uv init` had written Python 3.13; I fixed the pin. |
+| 1. Setup | Read CLAUDE.md and SPEC.md, then propose a plan for milestone 1. (Then: "Yes, go ahead with the plan".) | uv project pinned to Python 3.12, a config loader that reads `.env` and never prints the key, and an empty Streamlit page. `uv init` had written Python 3.13, so the pin was corrected to 3.12. |
 | 2. Graph store | Yes, go ahead with the plan. | `graph_store.py` builds the graph from the source-of-truth file: 67 nodes and 129 relationships. Includes the entity catalog, k-hop expansion that never passes through document nodes, and serialization. |
-| 3. Vector ingest and retrieval | proceed | Chunking, nomic-embed-text embeddings in Chroma, and BM25 combined 0.5 / 0.5. 21 documents became 94 chunks. The combined retriever returned up to 10 results, so I added a wrapper that keeps the top 5. |
+| 3. Vector ingest and retrieval | proceed | Chunking, nomic-embed-text embeddings in Chroma, and BM25 combined 0.5 / 0.5. 21 documents became 94 chunks. The combined retriever returned up to 10 results, so a wrapper keeps the top 5. |
 | 4. Answer flows | proceed (to approve the plan, then again to build) | Both LangGraph flows, with all prompts in one file. Citations are checked against what was retrieved; invented ones are reported separately. Refusal makes no model call. |
 | 5. Streamlit app | continue; then "Use Plotly" when asked how to draw the subgraph | Vector, Graph and Both modes; side-by-side Answers tab; Graph tab with the subgraph; errors shown as readable messages. Both mode runs the two systems in parallel. |
 | 6. Evaluation | Send the plan for milestone 6. (Then I approved the automatic derivation of expected sources, the winner rule and the CLI options, and asked to narrow b3 and v3.) | `run_eval.py` scores recall, correctness, faithfulness, retrieval hit and latency. Run 1: vector 30%, graph 60%. |
 | 7. Improvement | continue; then "Proceed with the plan" | Added the document title and section to each chunk's text. Run 2: vector 70%, graph 60%. Details in section 9. |
 
-After milestone 7 I added two graph changes and a held-out question set (section 9). Each was planned, approved and measured on its own.
+After milestone 7, two graph changes and a held-out question set were added (section 9). Each was planned, approved and measured on its own.
 
 ## 7. Comparison: 10 questions
 
@@ -156,7 +156,7 @@ The questions were written before the build, with a prediction of which system s
 | b2 | Who leads the Observability Migration? | Tie | Correct | Correct | Tie |
 | b3 | Who was the incident commander for the May 2026 employer file incident? | Tie | Correct | Correct | Tie |
 
-Results are from the final run (run 5). A "Refused" answer means the system said it could not find the answer. "Partial" means some key facts were missing. "Wrong" is a vector answer that names the right person and then draws the wrong conclusion; I marked it incorrect by hand, although the automatic key-fact check passed it. The expected winner matched on 9 of 10 questions.
+Results are from the final run (run 5). A "Refused" answer means the system said it could not find the answer. "Partial" means some key facts were missing. "Wrong" is a vector answer that names the right person and then draws the wrong conclusion; it was marked incorrect by hand, although the automatic key-fact check passed it. The expected winner matched on 9 of 10 questions.
 
 ### Summary
 
@@ -172,13 +172,13 @@ Results are from the final run (run 5). A "Refused" answer means the system said
 
 ## 8. Analysis: when each approach wins
 
-**The graph won the questions that join facts across documents.** It answered all four graph questions in the final run. Vector refused g1 and g3, and got g4 wrong. For g1, the top 5 passages were all from the incident document. They name Kafka as the cause, but the projects that use Kafka are in other documents that never mention the March delay, so no search on the question's words finds them. The relevance check said no, which is the correct call. For g4, vector named the right person (Elena Petrova) and then concluded that nobody overlaps, so I marked it wrong by hand; the automatic key-fact check had passed it.
+**The graph won the questions that join facts across documents.** It answered all four graph questions in the final run. Vector refused g1 and g3, and got g4 wrong. For g1, the top 5 passages were all from the incident document. They name Kafka as the cause, but the projects that use Kafka are in other documents that never mention the March delay, so no search on the question's words finds them. The relevance check said no, which is the correct call. For g4, vector named the right person (Elena Petrova) and then concluded that nobody overlaps, so it was marked wrong by hand; the automatic key-fact check had passed it.
 
 **Vector won, or the graph correctly refused, on prose reasoning.** For v1 (why PostgreSQL over DynamoDB), v2 (cause of the outage and its follow-ups) and v3 (what problem a project solved), vector answered correctly. The graph refused v1 and v3 and got two of three key facts on v2. The graph holds who and what, not why, and the prompt tells it to say so. That refusal is the intended behavior.
 
 **Single facts tied.** b1, b2 and b3 all tied.
 
-**One prediction was wrong.** I predicted g2 as a graph win, and it was a tie, because vector finds all three decisions in one meeting note. The other nine winners matched.
+**One prediction was wrong.** g2 was predicted as a graph win, and it was a tie, because vector finds all three decisions in one meeting note. The other nine winners matched.
 
 **What failed in each system.**
 
@@ -190,18 +190,18 @@ Results are from the final run (run 5). A "Refused" answer means the system said
 
 ### Run 1 to run 2: put the title in the chunk
 
-Run 1 gave vector 30% and graph 60%. I looked at why vector failed. The ingest step stripped each heading and kept it only as metadata, so neither BM25 nor the embeddings ever saw a document's title. A chunk that said "Lead: Dev Patel" never named the project it belonged to. I changed ingest so that each chunk's text starts with `Title > Section`, and I added a regression test that fails on the old chunks.
+Run 1 gave vector 30% and graph 60%. The cause was found in the ingest step, which stripped each heading and kept it only as metadata, so neither BM25 nor the embeddings ever saw a document's title. A chunk that said "Lead: Dev Patel" never named the project it belonged to. Ingest was changed so that each chunk's text starts with `Title > Section`, and a regression test was added that fails on the old chunks.
 
 | Run | Change | Vector | Graph |
 | --- | --- | --- | --- |
 | 1 | Baseline | 30% (3/10) | 60% (6/10) |
-| 2 | Title and section in each chunk | 70% (7/10) after my hand correction of g4; 80% by automatic scoring | 60% (6/10) |
+| 2 | Title and section in each chunk | 70% (7/10) after a hand correction of g4; 80% by automatic scoring | 60% (6/10) |
 
 The change moved five vector answers and made none worse. Four went from wrong or refused to correct. The fifth, g4, went from a refusal to a wrong conclusion. Graph results didn't change, which is what the fix should do.
 
 ### After run 2: graph depth and citations
 
-Run 2 left g3 refused by both systems. I traced it: even with the right incidents linked, the managers sit three relationships away, and the expansion stopped at two. Before changing anything I wrote four new questions (`eval/heldout.yaml`) from the dataset and ran them on the old code, so the change could be checked on questions I hadn't tuned to. I changed one thing per run:
+Run 2 left g3 refused by both systems. Tracing it showed that, even with the right incidents linked, the managers sit three relationships away, and the expansion stopped at two. Before anything changed, four new questions (`eval/heldout.yaml`) were written from the dataset and run on the old code, so the change could be checked on questions that nothing had been tuned to. One thing changed per run:
 
 | Run | Change | Main graph | Held-out graph |
 | --- | --- | --- | --- |
@@ -209,11 +209,11 @@ Run 2 left g3 refused by both systems. I traced it: even with the right incident
 | 3 | Expand 3 hops instead of 2 | 70% (7/10) | 100% (4/4) |
 | 4 | Cite node names only | 70% (7/10) | 100% (4/4) |
 
-Three hops fixed g3 and two held-out questions, at about one more second of latency, and I changed the spec to match. The citation rule cut unverified graph citations from 9 of 12 answers to 5 of 12. I stopped there instead of tuning the wording further. I planned a third change, linking a whole category of entities from a question that names none, and dropped it: the held-out questions already passed without it, and g3 was the only evidence. g3 motivated the depth change, so the main-set gain is optimistic; the held-out result is the fairer one.
+Three hops fixed g3 and two held-out questions, at about one more second of latency, and the spec was changed to match. The citation rule cut unverified graph citations from 9 of 12 answers to 5 of 12. The wording was not tuned further. A third change, linking a whole category of entities from a question that names none, was planned and then dropped: the held-out questions already passed without it, and g3 was the only evidence. g3 motivated the depth change, so the main-set gain is optimistic; the held-out result is the fairer one.
 
 ### Run 5: the empty index
 
-While I was explaining why vector refused g1, I printed each half of the hybrid retriever and found that the embedding half returned nothing. The Chroma collection held 0 chunks, although the index record still said 94. I don't know when or why it emptied. Runs 3 and 4 had therefore used keyword search only for vector, which is why vector fell from 70% to 50% with no code change. I had blamed run-to-run noise, and that was wrong. I rebuilt the index, made the startup check compare the stored chunk count with the record, and reran everything.
+While investigating why vector refused g1, each half of the hybrid retriever was printed separately, and the embedding half returned nothing. The Chroma collection held 0 chunks, although the index record still said 94. It is not known when or why it emptied. Runs 3 and 4 had therefore used keyword search only for vector, which is why vector fell from 70% to 50% with no code change. Run-to-run noise had first been blamed, and that was wrong. The index was rebuilt, the startup check was changed to compare the stored chunk count with the record, and everything was rerun.
 
 | Run | Vector (main) | Graph (main) | Vector (held-out) | Graph (held-out) |
 | --- | --- | --- | --- | --- |
