@@ -1,0 +1,23 @@
+id,category,system,question,answer,citations,unverified_citations,refused,recall,correct_auto,manual_correct,correct,faithful_auto,faithful_reason,manual_faithful,faithful,retrieval_hit,latency,error,llm_model,embed_model
+h1,graph,vector,Who manages each of the teams?,I couldn't find this in the documents.,,,yes,0.00,no,,no,n/a,Refused: no claims to check.,,n/a,yes,0.62,,Strata-Qwen4,nomic-embed-text
+h1,graph,graph,Who manages each of the teams?,"| Team | Manager | Manager's title |
+|---|---|---|
+| Integrations | Sam Whitaker [Sam Whitaker] | Engineering Manager [Sam Whitaker] |
+| Member Experience | Tom Reilly [Tom Reilly] | Engineering Manager [Tom Reilly] |
+| Payments | Maya Chen [Maya Chen] | Engineering Manager [Maya Chen] |
+| Platform | Dev Patel [Dev Patel] | Platform Lead [Dev Patel] |
+
+These are the only MANAGES relationships in the facts, and they cover all four teams listed (Integrations, Member Experience, Payments, Platform).",Sam Whitaker; Tom Reilly; Maya Chen; Dev Patel,,no,1.00,yes,,yes,yes,"Each manager, team, and title matches the context, and those four MANAGES edges are indeed the only ones present.",,yes,yes,3.49,,Strata-Qwen4,nomic-embed-text
+h2,graph,vector,Which tools do the services use?,I couldn't find this in the documents.,,,yes,0.00,no,,no,n/a,Refused: no claims to check.,,n/a,yes,0.87,,Strata-Qwen4,nomic-embed-text
+h2,graph,graph,Which tools do the services use?,"**Service → tool usage:**
+
+- **approval-engine** — Kafka [Service:approval-engine -USES-> Tool:Kafka]
+- **file-ingest** — Airflow, Kafka [Service:file-ingest -USES-> Tool:Airflow; Service:file-ingest -USES-> Tool:Kafka]
+- **member-web** — React [Service:member-web -USES-> Tool:React]
+- **payout-service** — PostgreSQL [Service:payout-service -USES-> Tool:PostgreSQL]
+
+Note: Terraform appears in the facts only at the project level (Member Dashboard Redesign, Payout Ledger Rewrite), not attached to any service [Project:Member Dashboard Redesign -USES-> Tool:Terraform; Project:Payout Ledger Rewrite -USES-> Tool:Terraform].",,Service:approval-engine -USES-> Tool:Kafka; Service:file-ingest -USES-> Tool:Airflow; Service:file-ingest -USES-> Tool:Kafka; Service:member-web -USES-> Tool:React; Service:payout-service -USES-> Tool:PostgreSQL; Project:Member Dashboard Redesign -USES-> Tool:Terraform; Project:Payout Ledger Rewrite -USES-> Tool:Terraform,no,1.00,yes,,yes,no,"The note claims Terraform appears only at the project level, but the context also links the July 2026 dashboard outage to Terraform.",,no,yes,2.57,,Strata-Qwen4,nomic-embed-text
+h3,graph,vector,Which teams own the services affected by incidents that Nora Lindqvist commanded?,I couldn't find this in the documents.,,,yes,0.00,no,,no,n/a,Refused: no claims to check.,,n/a,yes,0.64,,Strata-Qwen4,nomic-embed-text
+h3,graph,graph,Which teams own the services affected by incidents that Nora Lindqvist commanded?,I couldn't find this in the knowledge graph.,,,yes,0.00,no,,no,n/a,Refused: no claims to check.,,n/a,no,1.55,,Strata-Qwen4,nomic-embed-text
+h4,graph,vector,Who manages the team that owns the service affected by the July 2026 dashboard outage?,I couldn't find this in the documents.,,,yes,0.00,no,,no,n/a,Refused: no claims to check.,,n/a,yes,0.42,,Strata-Qwen4,nomic-embed-text
+h4,graph,graph,Who manages the team that owns the service affected by the July 2026 dashboard outage?,I couldn't find this in the knowledge graph.,,,yes,0.00,no,,no,n/a,Refused: no claims to check.,,n/a,no,1.96,,Strata-Qwen4,nomic-embed-text

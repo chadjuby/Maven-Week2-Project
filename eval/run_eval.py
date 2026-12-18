@@ -325,6 +325,8 @@ def read_csv(path: Path) -> list[dict]:
 
 def write_outputs(rows, questions, out_dir: Path, label: str | None) -> list[Path]:
     md = render_md(rows, questions)
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
     paths = []
     stems = ["results"] + ([f"results_{label}"] if label else [])
     for stem in stems:

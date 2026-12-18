@@ -1,0 +1,28 @@
+id,category,system,question,answer,citations,unverified_citations,refused,recall,correct_auto,manual_correct,correct,faithful_auto,faithful_reason,manual_faithful,faithful,retrieval_hit,latency,error,llm_model,embed_model
+h1,graph,vector,Who manages each of the teams?,I couldn't find this in the documents.,,,yes,0.00,no,,no,n/a,Refused: no claims to check.,,n/a,yes,0.65,,Strata-Qwen4,nomic-embed-text
+h1,graph,graph,Who manages each of the teams?,"**Team managers (from MANAGES relationships):**
+
+- **Team:Integrations** — Sam Whitaker, Engineering Manager [Sam Whitaker]
+- **Team:Payments** — Maya Chen, Engineering Manager [Maya Chen]
+- **Team:Platform** — Dev Patel, Platform Lead [Dev Patel]
+- **Team:Member Experience** — Tom Reilly, Engineering Manager [Tom Reilly]
+
+These are the only four teams appearing in the facts, and each has exactly one manager listed. The facts do not state any reporting lines above these managers (e.g., whether Marcus Hale, VP of Engineering, manages them).",Sam Whitaker; Maya Chen; Dev Patel; Tom Reilly,,no,1.00,yes,,yes,yes,"All manager-team pairs, titles, the claim that only four teams appear, and the absence of stated reporting lines are supported by the context.",,yes,yes,3.67,,Strata-Qwen4,nomic-embed-text
+h2,graph,vector,Which tools do the services use?,I couldn't find this in the documents.,,,yes,0.00,no,,no,n/a,Refused: no claims to check.,,n/a,yes,0.83,,Strata-Qwen4,nomic-embed-text
+h2,graph,graph,Which tools do the services use?,"Service → tool usage as recorded:
+
+- **approval-engine** (""Decides whether a reimbursement request is approved"") — uses **Kafka** [Service:approval-engine -USES-> Tool:Kafka]
+- **file-ingest** (""Loads employer eligibility files"") — uses **Airflow** [Service:file-ingest -USES-> Tool:Airflow] and **Kafka** [Service:file-ingest -USES-> Tool:Kafka]
+- **member-web** (""The member-facing web app"") — uses **React** [Service:member-web -USES-> Tool:React]
+- **payout-service** (""Sends reimbursement payouts to members and education providers"") — uses **PostgreSQL** [Service:payout-service -USES-> Tool:PostgreSQL]
+
+Note: the facts also link tools to projects rather than services (e.g., Terraform is used by Payout Ledger Rewrite, Member Dashboard Redesign, Observability Migration, and SOC 2 Type II Audit 2026), but no service-level Terraform usage is recorded.",,Service:approval-engine -USES-> Tool:Kafka; Service:file-ingest -USES-> Tool:Airflow; Service:file-ingest -USES-> Tool:Kafka; Service:member-web -USES-> Tool:React; Service:payout-service -USES-> Tool:PostgreSQL,no,1.00,yes,,yes,yes,"All service-tool usages, descriptions, and the Terraform project-level note match the context exactly.",,yes,yes,3.06,,Strata-Qwen4,nomic-embed-text
+h3,graph,vector,Which teams own the services affected by incidents that Nora Lindqvist commanded?,I couldn't find this in the documents.,,,yes,0.00,no,,no,n/a,Refused: no claims to check.,,n/a,yes,0.74,,Strata-Qwen4,nomic-embed-text
+h3,graph,graph,Which teams own the services affected by incidents that Nora Lindqvist commanded?,"Nora Lindqvist commanded only the March 2026 payout delay [Incident:March 2026 payout delay], which affected two services:
+
+- **approval-engine** — owned by **Team:Integrations** [Service:approval-engine -SENDS_EVENTS_TO-> ...; Team:Integrations -OWNS-> Service:approval-engine]
+- **payout-service** — owned by **Team:Payments** [Team:Payments -OWNS-> Service:payout-service]
+
+(Note: Nora also *responded to* the July 2026 dashboard outage, which affected member-web, owned by Team:Member Experience — but she did not command that incident.)",,Incident:March 2026 payout delay; Service:approval-engine -SENDS_EVENTS_TO-> ...; Team:Integrations -OWNS-> Service:approval-engine; Team:Payments -OWNS-> Service:payout-service,no,1.00,yes,,yes,yes,"Every claim — Nora's single commanded incident, the two affected services and their owning teams, and her response role in the July outage — matches the context triples.",,yes,yes,3.28,,Strata-Qwen4,nomic-embed-text
+h4,graph,vector,Who manages the team that owns the service affected by the July 2026 dashboard outage?,I couldn't find this in the documents.,,,yes,0.00,no,,no,n/a,Refused: no claims to check.,,n/a,yes,0.42,,Strata-Qwen4,nomic-embed-text
+h4,graph,graph,Who manages the team that owns the service affected by the July 2026 dashboard outage?,"The July 2026 dashboard outage affected the **member-web** service [Incident:July 2026 dashboard outage -AFFECTED-> Service:member-web], which is owned by the **Member Experience** team [Team:Member Experience -OWNS-> Service:member-web]. That team is managed by **Tom Reilly**, Engineering Manager [Person:Tom Reilly -MANAGES-> Team:Member Experience] [Tom Reilly: title=Engineering Manager].",,Incident:July 2026 dashboard outage -AFFECTED-> Service:member-web; Team:Member Experience -OWNS-> Service:member-web; Person:Tom Reilly -MANAGES-> Team:Member Experience; Tom Reilly: title=Engineering Manager,no,1.00,yes,,yes,yes,"Each claim about the outage's affected service, its owning team, and Tom Reilly's management role and title appears directly in the context.",,yes,yes,2.75,,Strata-Qwen4,nomic-embed-text

@@ -2,6 +2,7 @@ import csv
 from pathlib import Path
 
 import pytest
+import yaml
 
 from eval import run_eval as ev
 from rag import graph_store, prompts
@@ -75,7 +76,7 @@ def test_fact_nodes_resolve_names_aliases_and_adr_ids():
 
 
 def test_graph_hit_needs_every_node_fact_and_ignores_non_node_facts():
-    sub = graph_store.expand(G, ["inc_0314"])
+    sub = graph_store.expand(G, ["inc_0314"], hops=2)
     assert ev.graph_hit(G, ["Kafka", "transaction"], sub) == "yes"
     assert ev.graph_hit(G, ["Kafka", "Vanta"], sub) == "no"
     assert ev.graph_hit(G, ["transaction", "SQL"], sub) == "n/a"
@@ -246,3 +247,20 @@ def test_questions_file_shape_and_sources_exist():
         assert x["expected_sources"]
         for name in x["expected_sources"]:
             assert (ROOT / "corpus" / "docs" / name).exists(), (x["id"], name)
+
+
+def test_write_outputs_creates_a_missing_output_folder(tmp_path):
+    qs, rows = sample_rows()
+    out = tmp_path / "new" / "folder"
+    paths = ev.write_outputs(rows, qs, out, None)
+    assert all(p.exists() for p in paths)
+
+
+def test_heldout_questions_parse_and_their_sources_exist():
+    root = Path(__file__).resolve().parent.parent
+    qs = yaml.safe_load((root / "eval" / "heldout.yaml").read_text())
+    assert [q["id"] for q in qs] == ["h1", "h2", "h3", "h4"]
+    for q in qs:
+        assert q["key_facts"] and q["expected_winner"]
+        for name in q["expected_sources"]:
+            assert (root / "corpus" / "docs" / name).exists(), name

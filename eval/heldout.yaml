@@ -1,0 +1,41 @@
+# Held-out questions for checking whether the graph changes generalize.
+# Written from corpus/org.yaml BEFORE any change was run against them. Answers, key facts and
+# expected sources are computed mechanically (same rules as eval/questions.yaml). The expected
+# winner is a hypothesis, written before the run. Run with:
+#   uv run python -m eval.run_eval --questions eval/heldout.yaml --out-dir eval/heldout --label v2
+
+- id: h1
+  category: graph
+  question: "Who manages each of the teams?"
+  expected_answer: "Maya Chen manages Payments; Sam Whitaker manages Integrations; Tom Reilly manages Member Experience; Dev Patel manages Platform."
+  key_facts: [Maya Chen, Sam Whitaker, Tom Reilly, Dev Patel]
+  expected_sources: [team_integrations.md, team_member_experience.md, team_payments.md, team_platform.md]
+  expected_winner: graph
+  why: "A whole category (all teams) joined to its managers; the question names no entity. Needs four team pages in a vector top 5."
+
+- id: h2
+  category: graph
+  question: "Which tools do the services use?"
+  expected_answer: "The services use Airflow, Kafka, PostgreSQL and React."
+  key_facts: [Airflow, Kafka, PostgreSQL, React]
+  expected_sources: [team_integrations.md, team_member_experience.md, team_payments.md]
+  expected_winner: graph
+  why: "A whole category (all services) joined to the tools they use; the question names no entity."
+
+- id: h3
+  category: graph
+  question: "Which teams own the services affected by incidents that Nora Lindqvist commanded?"
+  expected_answer: "Nora Lindqvist commanded the March 2026 payout delay, which affected approval-engine and payout-service. Those services are owned by Integrations and Payments."
+  key_facts: [Integrations, Payments]
+  expected_sources: [incident_2026_03_14_payout_delay.md, team_integrations.md, team_payments.md]
+  expected_winner: graph
+  why: "Three relationships: person, incident, service, team. The teams are 3 hops from the named person."
+
+- id: h4
+  category: graph
+  question: "Who manages the team that owns the service affected by the July 2026 dashboard outage?"
+  expected_answer: "The July 2026 dashboard outage affected member-web, which Member Experience owns. Tom Reilly manages that team."
+  key_facts: [Tom Reilly]
+  expected_sources: [incident_2026_07_21_dashboard_outage.md, team_member_experience.md]
+  expected_winner: tie
+  why: "Three relationships (incident, service, team, manager), but only two documents state them, so vector may manage."

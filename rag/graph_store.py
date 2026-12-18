@@ -13,6 +13,7 @@ DEFAULT_ORG_PATH = ROOT / "corpus" / "org.yaml"
 DOCUMENT = "Document"
 DESCRIBES = "DESCRIBES"
 MAX_EDGES = 150
+HOPS = 3
 # Node attributes written as "Node: key=value" lines, in this order.
 PROPERTY_KEYS = ("title", "period", "date", "status", "severity", "description")
 
@@ -94,7 +95,7 @@ def match_entities(graph: nx.MultiDiGraph, text: str) -> list[str]:
 def expand(
     graph: nx.MultiDiGraph,
     seed_ids: list[str],
-    hops: int = 2,
+    hops: int = HOPS,
     max_edges: int = MAX_EDGES,
 ) -> nx.MultiDiGraph:
     """Subgraph of every node within `hops` of the seeds, following edges in both directions.

@@ -50,7 +50,7 @@ The point is the comparison: which questions each answers better, and why.
 | Ingestion + cleaning | Documents are loaded from `corpus/docs/`. Each chunk's text starts with a context header (document title and section heading) so embeddings and BM25 can see what it is about; the file name and section also stay as metadata for citations. Nothing else needs cleaning. The graph is built from `org.yaml` directly. |
 | Ingestion + freshness | Static dataset. Re-running ingest rebuilds both the vector index and the graph. |
 | Chunking + embedding | Split on Markdown headings, then to at most about 500 tokens with 50 overlap, since the documents are short. Each chunk keeps its file name and section heading. Embeddings: `nomic-embed-text` on Ollama (section 6). |
-| Retrieve | **Vector:** Chroma plus BM25, combined with `EnsembleRetriever` (0.5 / 0.5), top 5. **Graph:** entity linking, then all nodes within 2 hops (section 8). |
+| Retrieve | **Vector:** Chroma plus BM25, combined with `EnsembleRetriever` (0.5 / 0.5), top 5. **Graph:** entity linking, then all nodes within 3 hops (section 8). |
 
 ## 5. Tech stack
 
@@ -98,12 +98,12 @@ question → retrieve (hybrid, top 5) → check_relevance ─┬─ yes → gene
 ## 8. GraphRAG flow (LangGraph)
 
 ```
-question → link_entities → expand (2 hops) → check_relevance ─┬─ yes → generate → answer + [node] citations
+question → link_entities → expand (3 hops) → check_relevance ─┬─ yes → generate → answer + [node] citations
                                                                └─ no  → refuse
 ```
 
 1. **link_entities:** the LLM gets the question and a catalog of every non-document node (id, type, name and aliases; about 46 lines) and returns the ids of the nodes the question refers to, as JSON. Ids not in the catalog are dropped. If none remain, try a case-insensitive name and alias match on the question text. If that also finds nothing, refuse.
-2. **expand:** take every node within 2 hops of the linked nodes, following edges in both directions. **Don't expand through Document nodes**, which would connect almost everything. Cap the result at 150 edges; when over the cap, keep 1-hop edges first.
+2. **expand:** take every node within 3 hops of the linked nodes (2 hops missed answers that sit three relationships away, such as incident → service → team → manager), following edges in both directions. **Don't expand through Document nodes**, which would connect almost everything. Cap the result at 150 edges; when over the cap, keep 1-hop edges first.
 3. **Serialize** the subgraph as one line per edge, with node types and edge properties:
    `Person:Marcus Hale -APPROVED-> Decision:ADR-012: PostgreSQL for the payout ledger`
    Then add node properties (title, dates, status, severity) as `Node: key=value` lines. Then list the documents that DESCRIBE any node in the subgraph, as sources.
@@ -186,7 +186,7 @@ The summary reports, for each system and each group: accuracy, faithfulness, ret
 
 - [x] `uv run python -m rag.ingest` builds the vector index and graph and prints their counts.
 - [x] In Both mode, g1 ("Which projects use the tool that caused the March 2026 payout delay?") shows two answers side by side, each with sources and timing.
-- [ ] The Graph tab draws the subgraph used for the last answer.
+- [x] The Graph tab draws the subgraph used for the last answer.
 - [x] "What is Copperline's stock price?" is refused by both systems.
 - [x] `eval/run_eval.py` produces results for all 10 questions on both systems, with the measures in section 10.
 - [x] Two evaluation runs exist, before and after one change.

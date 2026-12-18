@@ -134,3 +134,22 @@ def test_sources_lists_documents_describing_subgraph_nodes(graph):
         "meeting_2026_02_10_architecture_review.md",
     ]
     assert gs.source_documents(graph, ["tool_kafka"]) == []
+
+
+def test_three_hops_reach_the_managers_two_hops_miss(graph):
+    seeds = [n for n, d in graph.nodes(data=True) if d.get("type") == "Incident" and "dashboard" in d.get("name", "").lower()]
+    assert len(seeds) == 1
+    assert "tom_reilly" not in gs.expand(graph, seeds, hops=2)
+    assert "tom_reilly" in gs.expand(graph, seeds)
+
+
+def test_cap_keeps_closest_edges_first_at_default_depth(graph):
+    seed = "inc_0314"
+    touching = sum(
+        1
+        for u, v, _ in graph.edges(keys=True)
+        if seed in (u, v) and not gs._is_document(graph, u) and not gs._is_document(graph, v)
+    )
+    sub = gs.expand(graph, [seed], max_edges=touching)
+    assert sub.number_of_edges() == touching
+    assert all(seed in (u, v) for u, v in sub.edges())

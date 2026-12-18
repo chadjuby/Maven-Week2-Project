@@ -11,7 +11,7 @@ def graph():
     return graph_store.load_graph()
 
 
-def flow(graph, link, relevance="yes", answer="Kafka caused it [Kafka]."):
+def flow(graph, link, relevance="yes", answer="Kafka caused it [Kafka].", **kwargs):
     llm = FakeLLM(
         {
             prompts.GRAPH_LINK_SYSTEM: link,
@@ -19,7 +19,7 @@ def flow(graph, link, relevance="yes", answer="Kafka caused it [Kafka]."):
             prompts.GRAPH_GENERATE_SYSTEM: answer,
         }
     )
-    return GraphFlow(llm, graph), llm
+    return GraphFlow(llm, graph, **kwargs), llm
 
 
 def test_full_path_generates_with_node_citations(graph):
@@ -36,7 +36,7 @@ def test_full_path_generates_with_node_citations(graph):
 
 
 def test_link_prompt_gets_catalog_and_generate_gets_only_the_subgraph(graph):
-    f, llm = flow(graph, '{"ids": ["inc_0314"]}')
+    f, llm = flow(graph, '{"ids": ["inc_0314"]}', hops=2)
     f.run("What caused the March 2026 payout delay?")
     link_human = [h for s, h in llm.calls if s == prompts.GRAPH_LINK_SYSTEM][0]
     assert "tool_postgres | Tool | PostgreSQL" in link_human
@@ -109,3 +109,15 @@ def test_parse_ids_tolerates_fences_and_prose():
     assert parse_ids('```json\n{"ids": ["a", "b"]}\n```') == ["a", "b"]
     assert parse_ids('Sure! {"ids": ["a"]} Hope that helps.') == ["a"]
     assert parse_ids("nope") == []
+
+
+def test_default_depth_is_three_and_reaches_the_manager_of_an_affected_services_team(graph):
+    assert graph_store.HOPS == 3
+    f, llm = flow(graph, '{"ids": ["inc_0721"]}'.replace("inc_0721", _july_outage(graph)))
+    f.run("Who manages the team that owns the service affected by the July 2026 dashboard outage?")
+    gen_human = [h for s, h in llm.calls if s == prompts.GRAPH_GENERATE_SYSTEM][0]
+    assert "Tom Reilly" in gen_human
+
+
+def _july_outage(graph):
+    return next(n for n, d in graph.nodes(data=True) if d.get("type") == "Incident" and "dashboard" in d.get("name", "").lower())

@@ -62,12 +62,12 @@ Both flows are LangGraph graphs. Each has a relevance check, and anything other 
 Vector:  question → retrieve (BM25 + Chroma, top 5) → check relevance ─┬─ yes → generate → answer + [file#section]
                                                                         └─ no  → refuse
 
-Graph:   question → link entities → expand 2 hops → check relevance ───┬─ yes → generate → answer + [node name]
+Graph:   question → link entities → expand 3 hops → check relevance ───┬─ yes → generate → answer + [node name]
                                                                         └─ no  → refuse
 ```
 
 - **Vector.** Ingest splits each document on Markdown headings. Each chunk starts with a header, `Document title > Section`, so that search can see what the chunk is about. Chroma stores the embeddings (`nomic-embed-text`, with its task prefixes), and BM25 searches the same chunks. The two result lists are combined 0.5 / 0.5.
-- **Graph.** The language model matches the question to entities in a catalog of 46 nodes. If that fails, the flow falls back to name and alias matching. It then collects every node within two hops, in both directions, and never expands through document nodes. It caps the result at 150 edges and keeps the closest edges first.
+- **Graph.** The language model matches the question to entities in a catalog of 46 nodes. If that fails, the flow falls back to name and alias matching. It then collects every node within three hops, in both directions, and never expands through document nodes. It caps the result at 150 edges and keeps the closest edges first.
 - **Citations.** The app checks each citation against what was retrieved. Citations that match appear as citations. Citations that don't match appear separately as "not found in what was retrieved."
 
 ## Results

@@ -38,7 +38,7 @@ def parse_ids(reply: str) -> list[str]:
 
 
 class GraphFlow:
-    def __init__(self, llm, graph: nx.MultiDiGraph, hops: int = 2, max_edges: int = graph_store.MAX_EDGES):
+    def __init__(self, llm, graph: nx.MultiDiGraph, hops: int = graph_store.HOPS, max_edges: int = graph_store.MAX_EDGES):
         self.llm = llm
         self.graph = graph
         self.hops = hops
