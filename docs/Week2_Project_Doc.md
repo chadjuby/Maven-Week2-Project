@@ -62,7 +62,9 @@ Both come from one source of truth (org.yaml), so every question has a known cor
 
 **Tools:** Python 3.12, uv, LangChain, LangGraph, NetworkX, Chroma, Streamlit, pytest, Claude Code, Strata (chat model) and Ollama (embeddings).
 
-> **[Screenshot placeholder]** Screenshot to add: run `uv run streamlit run app.py`, choose Both, ask "Which projects use the tool that caused the March 2026 payout delay?", and capture the Answers tab and the Graph tab.
+![The Streamlit app in Both mode. For the question "Which projects use the tool that caused the March 2026 payout delay?", Vector RAG declines and GraphRAG names the two projects that use Kafka.](images/app-both-mode.png)
+
+*Both mode, same question. Vector RAG retrieved only incident passages and declined. GraphRAG linked the incident, followed it to Kafka, and listed Employer File Ingestion v2 and Reimbursement Approval Automation.*
 
 ## 6. Prompts and agent instructions
 
