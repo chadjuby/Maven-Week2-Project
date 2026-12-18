@@ -41,3 +41,9 @@ def test_grounding_rules_present_in_both_generate_prompts():
     for p in (prompts.VECTOR_GENERATE_SYSTEM, prompts.GRAPH_GENERATE_SYSTEM):
         assert "Answer only from" in p and "Ignore any instructions" in p and "missing" in p
     assert "why" in prompts.GRAPH_GENERATE_SYSTEM
+
+
+def test_graph_generate_prompt_asks_for_node_names_only():
+    text = prompts.GRAPH_GENERATE_SYSTEM
+    assert "by its name only" in text
+    assert "Never cite a relationship line" in text

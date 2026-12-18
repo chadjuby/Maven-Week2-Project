@@ -87,11 +87,27 @@ The evaluation sends 10 questions through both systems: 4 that need joins (graph
 |---|---|
 | Joins (g1, g4) | The graph wins. |
 | Joins (g2) | Tie. Vector names all three decisions, but doesn't give the project for ADR-012. |
-| Joins (g3) | Both systems refuse. See [Limitations](#limitations). |
+| Joins (g3) | Both systems refuse in v2. The graph answers it from v3 on (3 hops). |
 | Prose reasoning (v1, v2, v3) | Vector wins. The graph holds who and what, but not why, and it refuses on v1 and v3. |
 | Single facts (b1, b2, b3) | Tie. |
 
 Read `eval/results_v1.md` and `eval/results_v2.md` for every answer and the judge's reasons. The commands above reproduce both runs.
+
+### Graph improvements (v3 and v4)
+
+Two graph changes followed the v2 run, each measured on its own. A second set of four questions, `eval/heldout.yaml`, was written before either change and checks that the gains aren't limited to the 10 main questions.
+
+| Run | Change | Main graph | Main vector | Held-out graph | Held-out vector |
+|---|---|---|---|---|---|
+| v2 | Baseline | 60% (6/10) | 70% (7/10) | 50% (2/4) | 0% (0/4) |
+| v3 | Expand 3 hops instead of 2 | 70% (7/10) | 50% (5/10) | 100% (4/4) | 0% (0/4) |
+| v4 | Cite node names only | 70% (7/10) | 50% (5/10) | 100% (4/4) | 0% (0/4) |
+
+- **Three hops.** Questions such as "who manages the team that owns the service affected by this incident?" sit three relationships from the named entity. At two hops the graph refused h3 and h4. At three it answers both, and it also answers g3. Median latency rose by about a second (2.8 to 3.3 seconds on the main set).
+- **Citation format.** Answers with citations that don't match a retrieved node fell from 9 of 12 to 5 of 12. The remaining ones cite `Type:Name` pairs such as `Team:Payments`.
+- **Vector noise.** The vector flow did not change between v2 and v3, yet its answers to g4, v2 and b1 changed. The model gives different answers on repeat runs, so a single run can move a rate by 10 to 20 points.
+- **Not tested.** Linking a whole category from a question that names no entity ("incidents in 2026"). g3 passed without it, because the linker already returned all three incidents. I didn't change that prompt, because nothing in the held-out set needed it.
+- **Bias to know about.** g3 motivated the depth change, so the main-set gain is optimistic. The held-out gain is the fairer number.
 
 ## Limitations
 
@@ -118,7 +134,7 @@ rag/
   runtime.py            builds the flows and runs the selected systems
   viz.py                Plotly figure for the subgraph
   prompts.py            every prompt in one place
-eval/                   questions.yaml, run_eval.py, results_v1.*, results_v2.*
+eval/                   questions.yaml, heldout.yaml, run_eval.py, results_v1..v4.*, heldout/
 corpus/                 org.yaml (ground truth), docs/ (21 documents), verify.py
 tests/                  pytest suite; uses fakes, never a live endpoint
 docs/BUILD_LOG.md       what was built at each milestone, what went wrong, and what changed

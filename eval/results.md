@@ -1,6 +1,6 @@
 # Evaluation results
 
-Chat model: `Strata-Qwen4` · Embedding model: `nomic-embed-text` · Generated 2026-12-18 10:04
+Chat model: `Strata-Qwen4` · Embedding model: `nomic-embed-text` · Generated 2026-12-18 10:06
 
 Faithfulness is judged by the same chat model that wrote the answers, so it may be lenient about its own claims. Refusals are not judged and are left out of the faithfulness rate. `n/a` retrieval hits (no key fact is a graph node) are left out of the hit rate.
 
@@ -8,19 +8,19 @@ Faithfulness is judged by the same chat model that wrote the answers, so it may 
 
 | System | Group | Questions | Accuracy | Faithfulness | Retrieval hit | Refusals | Errors | Median s | Max s |
 |---|---|---|---|---|---|---|---|---|---|
-| vector | graph | 4 | 25% (1/4) | 100% (1/1) | 100% (4/4) | 3 | 0 | 1.0 | 2.5 |
-| vector | vector | 3 | 67% (2/3) | 100% (3/3) | 100% (3/3) | 0 | 0 | 1.6 | 1.8 |
-| vector | both | 3 | 67% (2/3) | 100% (3/3) | 100% (3/3) | 0 | 0 | 0.9 | 2.6 |
-| vector | all | 10 | 50% (5/10) | 100% (7/7) | 100% (10/10) | 3 | 0 | 1.1 | 2.6 |
-| graph | graph | 4 | 100% (4/4) | 100% (4/4) | 100% (4/4) | 0 | 0 | 4.1 | 5.0 |
-| graph | vector | 3 | 0% (0/3) | 100% (1/1) | 100% (1/1) | 2 | 0 | 1.9 | 3.5 |
-| graph | both | 3 | 100% (3/3) | 100% (3/3) | 100% (3/3) | 0 | 0 | 2.6 | 4.7 |
-| graph | all | 10 | 70% (7/10) | 100% (8/8) | 100% (8/8) | 2 | 0 | 3.3 | 5.0 |
+| vector | graph | 4 | 25% (1/4) | 100% (1/1) | 100% (4/4) | 3 | 0 | 1.1 | 2.5 |
+| vector | vector | 3 | 67% (2/3) | 100% (3/3) | 100% (3/3) | 0 | 0 | 1.5 | 1.8 |
+| vector | both | 3 | 67% (2/3) | 100% (3/3) | 100% (3/3) | 0 | 0 | 0.9 | 2.5 |
+| vector | all | 10 | 50% (5/10) | 100% (7/7) | 100% (10/10) | 3 | 0 | 1.2 | 2.5 |
+| graph | graph | 4 | 100% (4/4) | 100% (4/4) | 100% (4/4) | 0 | 0 | 3.9 | 4.7 |
+| graph | vector | 3 | 0% (0/3) | 100% (1/1) | 100% (1/1) | 2 | 0 | 1.7 | 3.3 |
+| graph | both | 3 | 100% (3/3) | 100% (3/3) | 100% (3/3) | 0 | 0 | 2.3 | 4.4 |
+| graph | all | 10 | 70% (7/10) | 100% (8/8) | 100% (8/8) | 2 | 0 | 3.2 | 4.7 |
 
 ## Targets
 
-- **vector**: faithfulness 100% (7/7) vs target 90% (met); max latency 2.6 s vs target 30 s (met).
-- **graph**: faithfulness 100% (8/8) vs target 90% (met); max latency 5.0 s vs target 30 s (met).
+- **vector**: faithfulness 100% (7/7) vs target 90% (met); max latency 2.5 s vs target 30 s (met).
+- **graph**: faithfulness 100% (8/8) vs target 90% (met); max latency 4.7 s vs target 30 s (met).
 
 ## Winner per question
 
@@ -47,20 +47,20 @@ Expected: The delay was caused by Kafka. Kafka is used by Employer File Ingestio
 
 | System | Correct | Recall | Faithful | Refused | Retrieval hit | Seconds |
 |---|---|---|---|---|---|---|
-| vector | no | 0.00 | n/a | yes | yes | 0.82 |
-| graph | yes | 1.00 | yes | no | yes | 3.61 |
+| vector | no | 0.00 | n/a | yes | yes | 0.89 |
+| graph | yes | 1.00 | yes | no | yes | 3.20 |
 
 **vector**: I couldn't find this in the documents.
 *Judge*: Refused: no claims to check.
 
-**graph**: **Tool:** Kafka — the March 2026 payout delay was caused by Kafka (consumer group rebalance loop) [Incident:March 2026 payout delay].
+**graph**: The March 2026 payout delay was caused by Kafka, due to a consumer group rebalance loop [March 2026 payout delay].
 
-**Projects that use Kafka:**
-- **Employer File Ingestion v2** [Project:Employer File Ingestion v2 -USES-> Tool:Kafka]
-- **Reimbursement Approval Automation** [Project:Reimbursement Approval Automation -USES-> Tool:Kafka] — also the subject of ADR-023, which chose Kafka for publishing approval events [Decision:ADR-023: Publish approval events on Kafka -CHOSE-> Tool:Kafka]
+Projects that use Kafka:
+- **Employer File Ingestion v2** [Project:Employer File Ingestion v2]
+- **Reimbursement Approval Automation** [Project:Reimbursement Approval Automation]
 
-(For context, the services using Kafka are approval-engine and file-ingest [Service:approval-engine -USES-> Tool:Kafka], [Service:file-ingest -USES-> Tool:Kafka], but the facts list no other projects tied to Kafka.)
-*Judge*: Every claim about Kafka's role in the March 2026 incident, the two Kafka-using projects, ADR-023, and the Kafka-using services matches the context.
+(For context, the services using Kafka are approval-engine and file-ingest [Service:approval-engine, Service:file-ingest], but the question asked about projects.)
+*Judge*: All claims—the Kafka cause of the March 2026 delay, the two Kafka-using projects, and the two Kafka-using services—match the context exactly.
 
 ### g2 (graph): Which decisions did Marcus Hale approve, and for which projects?
 
@@ -68,8 +68,8 @@ Expected: ADR-012 (Payout Ledger Rewrite), ADR-018 (Observability Migration) and
 
 | System | Correct | Recall | Faithful | Refused | Retrieval hit | Seconds |
 |---|---|---|---|---|---|---|
-| vector | yes | 1.00 | yes | no | yes | 2.50 |
-| graph | yes | 1.00 | yes | no | yes | 3.15 |
+| vector | yes | 1.00 | yes | no | yes | 2.51 |
+| graph | yes | 1.00 | yes | no | yes | 3.19 |
 
 **vector**: Marcus Hale approved three decisions:
 
@@ -84,16 +84,12 @@ Note: the passages list only these three approvals; there may be other decisions
 
 **graph**: Marcus Hale (VP of Engineering) approved three decisions:
 
-| Decision | Date | Project |
-|---|---|---|
-| ADR-012: PostgreSQL for the payout ledger | 2026-02-10 | Payout Ledger Rewrite |
-| ADR-018: Move observability from Datadog to Grafana | 2026-04-22 | Observability Migration |
-| ADR-021: Vanta for SOC 2 evidence collection | 2026-06-03 | SOC 2 Type II Audit 2026 |
+- **ADR-012: PostgreSQL for the payout ledger** (2026-02-10) — for the **Payout Ledger Rewrite** project [ADR-012: PostgreSQL for the payout ledger]
+- **ADR-018: Move observability from Datadog to Grafana** (2026-04-22) — for the **Observability Migration** project [ADR-018: Move observability from Datadog to Grafana]
+- **ADR-021: Vanta for SOC 2 evidence collection** (2026-06-03) — for the **SOC 2 Type II Audit 2026** project [ADR-021: Vanta for SOC 2 evidence collection]
 
-Sources: [Marcus Hale], [ADR-012: PostgreSQL for the payout ledger], [ADR-018: Move observability from Datadog to Grafana], [ADR-021: Vanta for SOC 2 evidence collection], [Payout Ledger Rewrite], [Observability Migration], [SOC 2 Type II Audit 2026]
-
-He did not approve ADR-020 (Dual approval for payouts over $5,000) — that was approved by Maya Chen and Rachel Adams.
-*Judge*: All approvals, dates, projects, titles, and the ADR-020 approvers match the context exactly.
+He is not recorded as approving ADR-020: Dual approval for payouts over $5,000 (Reimbursement Approval Automation), which was approved by Maya Chen and Rachel Adams.
+*Judge*: All approvals, dates, project associations, titles, and the ADR-020 approvers match the context exactly.
 
 ### g3 (graph): Who manages the teams that own the services affected by incidents in 2026?
 
@@ -102,30 +98,25 @@ Expected: Maya Chen (Payments, payout-service), Sam Whitaker (Integrations, file
 | System | Correct | Recall | Faithful | Refused | Retrieval hit | Seconds |
 |---|---|---|---|---|---|---|
 | vector | no | 0.00 | n/a | yes | yes | 0.50 |
-| graph | yes | 1.00 | yes | no | yes | 4.99 |
+| graph | yes | 1.00 | yes | no | yes | 4.71 |
 
 **vector**: I couldn't find this in the documents.
 *Judge*: Refused: no claims to check.
 
-**graph**: **Incidents and the services they affected:**
+**graph**: **Services affected by 2026 incidents and their owning teams**
 
-- **July 2026 dashboard outage** (SEV-1) → member-web [Incident:July 2026 dashboard outage]
-- **March 2026 payout delay** (SEV-2) → approval-engine and payout-service [Incident:March 2026 payout delay]
-- **May 2026 employer file rejection** (SEV-3) → file-ingest [Incident:May 2026 employer file rejection]
+- July 2026 dashboard outage (SEV-1) affected member-web [July 2026 dashboard outage], owned by Team:Member Experience [Team:Member Experience]
+- March 2026 payout delay (SEV-2) affected approval-engine and payout-service [March 2026 payout delay]; approval-engine and file-ingest are owned by Team:Integrations [Team:Integrations], payout-service by Team:Payments [Team:Payments]
+- May 2026 employer file rejection (SEV-3) affected file-ingest [May 2026 employer file rejection], owned by Team:Integrations [Team:Integrations]
 
-**Owning teams and their managers:**
+**Managers of those teams**
 
-| Service | Owning team | Manager |
-|---|---|---|
-| member-web | Team:Member Experience [Team:Member Experience -OWNS-> Service:member-web] | Tom Reilly [Person:Tom Reilly -MANAGES-> Team:Member Experience] |
-| approval-engine | Team:Integrations [Team:Integrations -OWNS-> Service:approval-engine] | Sam Whitaker [Person:Sam Whitaker -MANAGES-> Team:Integrations] |
-| payout-service | Team:Payments [Team:Payments -OWNS-> Service:payout-service] | Maya Chen [Person:Maya Chen -MANAGES-> Team:Payments] |
-| file-ingest | Team:Integrations [Team:Integrations -OWNS-> Service:file-ingest] | Sam Whitaker |
+- Team:Member Experience — Tom Reilly [Tom Reilly]
+- Team:Integrations — Sam Whitaker [Sam Whitaker]
+- Team:Payments — Maya Chen [Maya Chen]
 
-**Answer:** Three managers — Tom Reilly (Member Experience), Sam Whitaker (Integrations, covering two of the four affected services), and Maya Chen (Payments).
-
-Note: the facts show who manages what, but not whether any of these managers had a role in the incidents themselves.
-*Judge*: All incident severities, affected services, team ownership, and manager assignments match the context, and the closing note only flags absent information.
+So the three managers are Tom Reilly, Sam Whitaker and Maya Chen. (Dev Patel manages Team:Platform, but Platform owns none of the incident-affected services.)
+*Judge*: Every incident, service, ownership, and manager claim matches the context, and the note about Platform owning no affected services is consistent with the absence of any such ownership edge.
 
 ### g4 (graph): Who worked on the 2026 SOC 2 audit and also on a project that uses Kafka?
 
@@ -133,19 +124,23 @@ Expected: Elena Petrova. She worked on the SOC 2 Type II Audit 2026 and led Empl
 
 | System | Correct | Recall | Faithful | Refused | Retrieval hit | Seconds |
 |---|---|---|---|---|---|---|
-| vector | no | 0.00 | n/a | yes | yes | 1.14 |
-| graph | yes | 1.00 | yes | no | yes | 4.58 |
+| vector | no | 0.00 | n/a | yes | yes | 1.22 |
+| graph | yes | 1.00 | yes | no | yes | 4.68 |
 
 **vector**: I couldn't find this in the documents.
 *Judge*: Refused: no claims to check.
 
-**graph**: **Elena Petrova** is the only person who fits both.
+**graph**: **Elena Petrova** is the only person who fits both conditions.
 
-- She works on the 2026 audit: [Elena Petrova -WORKS_ON-> Project:SOC 2 Type II Audit 2026]
-- She works on a Kafka-using project: [Elena Petrova -WORKS_ON-> Project:Employer File Ingestion v2], and [Project:Employer File Ingestion v2 -USES-> Tool:Kafka]
+- She works on **SOC 2 Type II Audit 2026** [Elena Petrova] and on **Employer File Ingestion v2** [Elena Petrova], a project that uses **Kafka** [Employer File Ingestion v2].
 
-The other people on the 2026 audit don't match: [Maya Chen] works on Payout Ledger Rewrite (PostgreSQL, Terraform), [Nora Lindqvist] works on Observability Migration (Grafana, Terraform), and [Rachel Adams] leads the SOC 2 Type II and Type I audits — none of those projects list Kafka. Note that Aisha Bello and Jordan Brooks do work on Employer File Ingestion v2, but the facts don't connect them to the 2026 audit.
-*Judge*: Every claim (Elena's audit and Kafka-project work, the other 2026 audit members' projects and their tools, and Aisha/Jordan's lack of audit ties) is directly supported by the context.
+Other people on the 2026 audit do not qualify:
+- **Maya Chen** works on the audit and on Payout Ledger Rewrite, which uses PostgreSQL, not Kafka [Maya Chen] [Payout Ledger Rewrite].
+- **Nora Lindqvist** works on the audit and on Observability Migration, which uses Grafana and Terraform, not Kafka [Nora Lindqvist] [Observability Migration].
+- **Rachel Adams** leads the audit but has no listed work on any Kafka-using project [Rachel Adams].
+
+Note: the audit project itself is not recorded as using Kafka — it uses Grafana, Terraform and Vanta [SOC 2 Type II Audit 2026].
+*Judge*: Every claim about who works on the 2026 audit, their project assignments, and which tools those projects use matches the context, and Elena Petrova is indeed the only qualifying person.
 
 ### v1 (vector): Why did the team choose PostgreSQL over DynamoDB for the payout ledger?
 
@@ -153,8 +148,8 @@ Expected: The ledger needs double-entry bookkeeping with multi-row transactions 
 
 | System | Correct | Recall | Faithful | Refused | Retrieval hit | Seconds |
 |---|---|---|---|---|---|---|
-| vector | yes | 1.00 | yes | no | yes | 1.58 |
-| graph | no | 0.00 | n/a | yes | n/a | 1.95 |
+| vector | yes | 1.00 | yes | no | yes | 1.53 |
+| graph | no | 0.00 | n/a | yes | n/a | 1.74 |
 
 **vector**: The team chose PostgreSQL for the payout ledger because:
 
@@ -176,8 +171,8 @@ Expected: A Terraform change was applied to production from a two-day-old plan t
 
 | System | Correct | Recall | Faithful | Refused | Retrieval hit | Seconds |
 |---|---|---|---|---|---|---|
-| vector | no | 0.67 | yes | no | yes | 1.82 |
-| graph | no | 0.67 | yes | no | yes | 3.49 |
+| vector | no | 0.67 | yes | no | yes | 1.77 |
+| graph | no | 0.67 | yes | no | yes | 3.33 |
 
 **vector**: **Cause:** The outage was caused by applying an out-of-date Terraform plan to production [incident_2026_07_21_dashboard_outage.md#Root cause].
 
@@ -186,10 +181,10 @@ Expected: A Terraform change was applied to production from a two-day-old plan t
 **Follow-ups:** Not covered — the passages do not state any agreed follow-up actions or remediation items from the incident review.
 *Judge*: Every claim about the cause, incident metadata, and impact matches the context, and the follow-up note only flags absent information.
 
-**graph**: **Cause:** The July 2026 dashboard outage (2026-07-21, SEV-1) was caused by Terraform — specifically a "load balancer change applied to production from a stale plan" [Incident:July 2026 dashboard outage -CAUSED_BY-> Tool:Terraform]. It affected the member-web service [Incident:July 2026 dashboard outage -AFFECTED-> Service:member-web], the member-facing web app owned by the Member Experience team [Service:member-web][Team:Member Experience -OWNS-> Service:member-web]. Grace Kim commanded the incident and Nora Lindqvist responded to it [Person:Grace Kim -COMMANDED-> Incident:July 2026 dashboard outage][Person:Nora Lindqvist -RESPONDED_TO-> Incident:July 2026 dashboard outage].
+**graph**: **Cause:** The July 2026 dashboard outage (2026-07-21, SEV-1) was caused by Terraform — specifically a load balancer change applied to production from a stale plan [July 2026 dashboard outage]. It affected the member-web service [July 2026 dashboard outage], the member-facing web app [member-web].
 
-**Follow-ups:** The facts contain no follow-up actions, remediation items, or decisions resulting from this incident — there are no relationships linking the incident to any ADR, project, or action item. So I can't say what was agreed.
-*Judge*: Every claim about the outage's cause, affected service, ownership, responders, and the absence of linked follow-ups matches the context.
+**Follow-ups:** The facts contain no record of follow-up actions, decisions, or remediation items agreed after this incident — there are no relationships linking the outage to any decision, project, or action item. The only people connected to it are Grace Kim, who commanded it, and Nora Lindqvist, who responded to it [July 2026 dashboard outage].
+*Judge*: Every claim — the outage's date, severity, Terraform cause with stale-plan detail, affected member-web service and its description, the incident's only linked people, and the absence of recorded follow-ups — matches the context.
 
 ### v3 (vector): What problem was the Employer File Ingestion v2 project meant to solve?
 
@@ -197,8 +192,8 @@ Expected: The nightly cron script failed silently, needed manual reruns, let one
 
 | System | Correct | Recall | Faithful | Refused | Retrieval hit | Seconds |
 |---|---|---|---|---|---|---|
-| vector | yes | 1.00 | yes | no | yes | 1.12 |
-| graph | no | 0.00 | n/a | yes | n/a | 1.59 |
+| vector | yes | 1.00 | yes | no | yes | 1.15 |
+| graph | no | 0.00 | n/a | yes | n/a | 1.63 |
 
 **vector**: Employer File Ingestion v2 addressed several problems with the old nightly cron script that loaded employer eligibility files [project_employer_file_ingestion_v2.md#Problem]:
 
@@ -219,8 +214,8 @@ Expected: Rachel Adams (lead), Maya Chen, Elena Petrova and Nora Lindqvist; it u
 
 | System | Correct | Recall | Faithful | Refused | Retrieval hit | Seconds |
 |---|---|---|---|---|---|---|
-| vector | no | 0.57 | yes | no | yes | 2.61 |
-| graph | yes | 1.00 | yes | no | yes | 4.69 |
+| vector | no | 0.57 | yes | no | yes | 2.55 |
+| graph | yes | 1.00 | yes | no | yes | 4.39 |
 
 **vector**: **Most recent audit:** SOC 2 Type II Audit 2026 — the company's most recent compliance audit, which checks that controls actually worked over a six-month window [project_soc2_type2_2026.md#Summary].
 
@@ -234,18 +229,18 @@ Expected: Rachel Adams (lead), Maya Chen, Elena Petrova and Nora Lindqvist; it u
 (Note: the earlier 2025 Type I audit used Datadog for monitoring/alerting evidence, not Grafana [project_soc2_type1_2025.md#Summary].)
 *Judge*: Every claim about the audit, named individuals, and tools matches the cited context passages.
 
-**graph**: **Most recent audit: SOC 2 Type II Audit 2026** (period 2026-06 to 2026-11, status complete) [SOC 2 Type II Audit 2026] — more recent than SOC 2 Type I Audit 2025 (2025-05 to 2025-09) [SOC 2 Type I Audit 2025].
+**graph**: **Most recent audit: SOC 2 Type II Audit 2026** (period 2026-06 to 2026-11, status complete) — more recent than SOC 2 Type I Audit 2025 (2025-05 to 2025-09) [SOC 2 Type II Audit 2026][SOC 2 Type I Audit 2025].
 
-**People connected to it:**
-- Rachel Adams (Compliance Lead) — leads it [Rachel Adams]
-- Elena Petrova (Staff Software Engineer) — works on it [Elena Petrova]
-- Maya Chen (Engineering Manager) — works on it [Maya Chen]
-- Nora Lindqvist (Site Reliability Engineer) — works on it [Nora Lindqvist]
+**People involved:**
+- Rachel Adams — leads it [Rachel Adams]
+- Elena Petrova — works on it [Elena Petrova]
+- Maya Chen — works on it [Maya Chen]
+- Nora Lindqvist — works on it [Nora Lindqvist]
 
-**Tools it used:** Grafana, Terraform, and Vanta [SOC 2 Type II Audit 2026]. Vanta was selected for SOC 2 evidence collection via ADR-021 (proposed by Rachel Adams, approved by Marcus Hale) [ADR-021: Vanta for SOC 2 evidence collection] [Rachel Adams] [Marcus Hale].
+**Tools used:** Grafana, Terraform, and Vanta [SOC 2 Type II Audit 2026]. Vanta was chosen for SOC 2 evidence collection via ADR-021, proposed by Rachel Adams and approved by Marcus Hale [ADR-021: Vanta for SOC 2 evidence collection].
 
-Note: the facts don't state each person's role or contribution within the audit, only the connections above.
-*Judge*: Every claim about the audit's dates, status, participants, tools, and ADR-021 details matches the context.
+Related: ADR-020 (dual approval for payouts over $5,000) resulted from this audit [ADR-020: Dual approval for payouts over $5,000].
+*Judge*: Every claim about the audit's dates, status, people, tools, ADR-021 authorship/approval, and ADR-020's origin is directly supported by the context.
 
 ### b2 (both): Who leads the Observability Migration?
 
@@ -253,16 +248,16 @@ Expected: Dev Patel.
 
 | System | Correct | Recall | Faithful | Refused | Retrieval hit | Seconds |
 |---|---|---|---|---|---|---|
-| vector | yes | 1.00 | yes | no | yes | 0.69 |
-| graph | yes | 1.00 | yes | no | yes | 2.55 |
+| vector | yes | 1.00 | yes | no | yes | 0.70 |
+| graph | yes | 1.00 | yes | no | yes | 2.25 |
 
 **vector**: Dev Patel leads the Observability Migration [project_observability_migration.md#Project: Observability Migration]. The project is run by the Platform team, with Nora Lindqvist also working on it [project_observability_migration.md#Project: Observability Migration].
 *Judge*: All claims about the lead, team, and Nora Lindqvist's involvement match the project context.
 
-**graph**: **Dev Patel** leads the Observability Migration [Dev Patel -LEADS-> Project:Observability Migration]. He is the Platform Lead [Dev Patel: title=Platform Lead] and manages the Platform team [Dev Patel -MANAGES-> Team:Platform], which runs that project [Team:Platform -RUNS-> Project:Observability Migration].
+**graph**: Dev Patel leads the Observability Migration [Dev Patel], and is the Platform Lead [Dev Patel] managing the Platform team, which runs that project [Dev Patel][Team:Platform].
 
-Related context: the migration runs 2026-04 to 2026-11 and is still in progress [Observability Migration: period=2026-04 to 2026-11; status=in progress], replacing Datadog with Grafana [Project:Observability Migration -REPLACES-> Tool:Datadog; -USES-> Tool:Grafana]. Nora Lindqvist also works on it [Nora Lindqvist -WORKS_ON-> Project:Observability Migration], but the facts do not list her as a lead.
-*Judge*: Every claim about Dev Patel's role, the Platform team, the migration's timeline and tooling, and Nora Lindqvist's involvement is directly supported by the context.
+Others work on the project without leading it: Nora Lindqvist [Nora Lindqvist].
+*Judge*: All claims about Dev Patel's leadership, title, team management, and Nora Lindqvist's participation match the context.
 
 ### b3 (both): Who was the incident commander for the May 2026 employer file incident?
 
@@ -271,12 +266,10 @@ Expected: Jordan Brooks.
 | System | Correct | Recall | Faithful | Refused | Retrieval hit | Seconds |
 |---|---|---|---|---|---|---|
 | vector | yes | 1.00 | yes | no | yes | 0.95 |
-| graph | yes | 1.00 | yes | no | yes | 2.62 |
+| graph | yes | 1.00 | yes | no | yes | 2.26 |
 
 **vector**: Jordan Brooks was the incident commander for INC-2026-0502, the May 2026 employer file rejection (SEV-3, dated 2026-05-02), with Elena Petrova as a responder [incident_2026_05_02_file_rejection.md#Incident review: May 2026 employer file rejection (INC-2026-0502)].
 *Judge*: All details—incident ID, date, severity, commander, and responder—match the context exactly.
 
-**graph**: Jordan Brooks was the incident commander for the May 2026 employer file rejection [Jordan Brooks -COMMANDED-> Incident:May 2026 employer file rejection]. He is a Software Engineer [Jordan Brooks] and responded to the incident [Jordan Brooks -RESPONDED_TO-> Incident:May 2026 employer file rejection].
-
-For context, the incident occurred on 2026-05-02 with severity SEV-3 [May 2026 employer file rejection], affected the file-ingest service [Incident:May 2026 employer file rejection -AFFECTED-> Service:file-ingest], and was caused by Airflow (schema check task skipped after a DAG change) [Incident:May 2026 employer file rejection -CAUSED_BY-> Tool:Airflow]. Elena Petrova also responded to it [Elena Petrova -RESPONDED_TO-> Incident:May 2026 employer file rejection], but the facts do not state her role beyond responding.
-*Judge*: Every claim about Jordan Brooks, the incident's date, severity, affected service, cause, and Elena Petrova's response is directly supported by the context.
+**graph**: Jordan Brooks was the incident commander for the May 2026 employer file rejection [Jordan Brooks]. He is a Software Engineer [Jordan Brooks], and the incident occurred on 2026-05-02 with severity SEV-3 [May 2026 employer file rejection]. The incident affected the file-ingest service and was caused by Airflow, specifically a schema check task skipped after a DAG change [May 2026 employer file rejection].
+*Judge*: Every claim about Jordan Brooks's role and title, the incident's date and severity, and its affected service and cause appears in the context.

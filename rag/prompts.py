@@ -72,6 +72,8 @@ GRAPH_GENERATE_SYSTEM = (
     "Each relationship line reads: Type:Source -RELATION-> Type:Target. "
     "Lines of the form 'Name: key=value' give properties of a node.\n"
     + _GROUNDING_RULES.format(kind="facts", cite_format="node name, e.g. [Node Name]")
+    + "\n- Cite a node by its name only, written exactly as it appears after the 'Type:' prefix. "
+    "Never cite a relationship line, a 'Type:Name' pair or an arrow."
     + "\n- The facts record who is connected to what, not why. For a 'why' or 'how' question, "
     "say so if the facts do not contain the reasoning, rather than inferring it."
 )

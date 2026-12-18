@@ -240,3 +240,29 @@ Expected winner matched on 4 of 10 questions.
 - **Main finding.** Graph retrieval wins joins that span documents (g1, g4) and vector retrieval wins prose reasoning (v1 to v3), where the graph correctly refuses. On single facts the two tie. The largest single gain came from a plain indexing fix, not from either architecture: giving each chunk its document title and section heading raised vector accuracy from 30% to 70%.
 - **What the evaluation cannot tell you yet.** The sample is 10 questions over 94 chunks, scoring is by substring, and the judge is the answering model. Differences of one question are noise.
 - **What I would do next.** Link whole categories of entities for the graph (g3), then try the hybrid GraphRAG that gives the generator both the subgraph and the top passages.
+
+## Milestone 9: graph improvements
+
+**Built**
+- Default expansion is now 3 hops (`graph_store.HOPS`), in SPEC sections 4 and 8 and in the README.
+- `GRAPH_GENERATE_SYSTEM` asks for node names only, never relationship lines.
+- `eval/heldout.yaml`: four questions written before any change (h1 and h2 whole categories, h3 and h4 three relationships deep). I dropped an unrelated source file from h2 and h3 by my own call; the earlier narrowing of b3 and v3 was yours.
+- Runs: held-out baseline (v2), then v3 (3 hops) and v4 (citation rule), each on the main 10 and the held-out 4.
+- 128 tests pass (up from 122).
+
+**Predictions against results**
+- Category linking (planned 9a): I predicted h1 and h2 would fail at the linking step. They passed at baseline, and g3 passed at 3 hops with no prompt change. I dropped 9a, because the only evidence for it was g3.
+- 3 hops: predicted h3 and h4 would be fixed, g3 would stay refused, latency up about 1 s. h3 and h4 were fixed and latency rose about 0.5 to 1 s. **g3 was also fixed**, which I did not predict.
+- Citation rule: predicted unverified citations would drop from 9 of 12 to 2 or fewer. They dropped to 5 of 12. The rest are `Type:Name` pairs. I stopped there rather than keep tuning wording.
+- Vector held-out: I expected vector to answer h4. It refused all four.
+
+**What went wrong**
+- The first held-out run stalled for 14 minutes because the model host was unreachable; I stopped it and reran when you confirmed the servers were up. My first Ollama check used localhost, but the configured address is on the LAN.
+- `write_outputs` crashed when the output folder didn't exist, which lost one complete held-out run. It now creates the folder (new test).
+- Running the full eval overwrote `eval/results.csv`, so the g4 `manual_correct=no` edit is gone from the latest file. It is still in `results_v2.csv`. The v3 and v4 vector answer to g4 is a refusal, so no override is needed.
+- Vector answers to g4, v2 and b1 changed between v2 and v3 with no vector code change. Vector accuracy on the main set is therefore 50% to 70% depending on the run.
+
+**Check by hand**
+- Open `eval/heldout/results_v4.md` and read the h3 and h4 answers.
+- The expected-winner hypotheses for the held-out set were wrong for vector (it refused all four). Decide whether you want that set kept as is.
+- Try the three-hop questions in the app.
