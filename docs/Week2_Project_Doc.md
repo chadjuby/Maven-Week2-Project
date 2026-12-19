@@ -5,7 +5,7 @@ Mastering Agentic AI · The Gen Academy · Project 3 (GraphRAG for Organizationa
 Chad · December 2026
 
 **GitHub:** https://github.com/chadjuby/Maven-Week2-Project  
-**Video demo:** 
+**Video demo:** https://drive.google.com/file/d/1aIk0lIFmvLt7dSo76iFMTIrA5Ho6BmiO/view?usp=sharing
 
 ## 1. One-liner
 
