@@ -314,3 +314,22 @@ Expected winner matched on 4 of 10 questions.
 **Check by hand**
 - Open `eval/experiments/chunk_200_20/results_chunk200.md` and read the v2 and b1 vector answers.
 - Decide whether to test a middle setting (for example 400/40, which splits only one section).
+
+## Fix: "vector store holds 0 chunks" after running ingest
+
+**Symptom.** The app showed that the vector store held 0 chunks, and running `rag.ingest` did not clear it. When I looked, `data/chroma/` was missing while `index_meta.json` and `chunks.json` (written by a successful ingest 13 seconds earlier) still said 94 chunks.
+
+**Findings**
+- Only `build_index` deletes the index folder, and it did so *before* the slow embedding step. A rebuild that failed or was interrupted left the old record saying 94 chunks and no store. I could not see what started the second rebuild, so the trigger is not proven.
+- `app.py` stored a failed load in `session_state` and never retried it. After ingest was fixed in a terminal, **Rerun** kept the session, so the old error stayed on screen. Refreshing the browser tab would have cleared it.
+- Chroma keeps one open connection per folder for the life of a process. A test that rebuilt the index twice in one process failed with "attempt to write a readonly database" once the folder was moved. A long-running app can also hold a stale connection after another process rebuilds the folder. I could not reproduce the second case in a test, so it is a possible cause and not a confirmed one.
+
+**Changes**
+- `build_index` builds in `data/chroma.building` and swaps it in only after the embedding succeeds. A failed rebuild now leaves the previous index and its record untouched, and the error message says so.
+- `forget_open_stores()` in `rag/retrieval.py` clears Chroma's open-connection cache. It is called before the index is built, after it is moved, before the chunk count is checked, and before the retriever opens the store.
+- `app.py` retries a failed load on every rerun until it works.
+- 3 new tests (a failed rebuild keeps the old index; a rebuild leaves no temporary folders and the moved index is searchable; the app recovers on rerun). 133 pass.
+
+**Check by hand**
+- Refresh the browser tab once, because the open session still holds the old error.
+- If the "0 chunks" message returns, tell me what you did just before: clicking **Rebuild**, running ingest, or stopping a command.

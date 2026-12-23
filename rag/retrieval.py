@@ -71,6 +71,18 @@ def read_meta(data_dir: Path = DATA_DIR) -> dict:
     return json.loads(path.read_text())
 
 
+def forget_open_stores() -> None:
+    """Drop Chroma's per-process cache of open stores.
+
+    Chroma keeps one open connection per folder for the life of the process. After the
+    folder is rebuilt or moved (by this process or another), that connection is stale and
+    reads or writes fail, or show an empty store. Call this before opening the store.
+    """
+    from chromadb.api.shared_system_client import SharedSystemClient
+
+    SharedSystemClient.clear_system_cache()
+
+
 def stored_chunk_count(data_dir: Path = DATA_DIR) -> int:
     """Number of chunks actually stored in Chroma (0 if the store or collection is missing)."""
     chroma_dir = data_dir / "chroma"
@@ -78,6 +90,7 @@ def stored_chunk_count(data_dir: Path = DATA_DIR) -> int:
         return 0
     import chromadb
 
+    forget_open_stores()
     try:
         client = chromadb.PersistentClient(path=str(chroma_dir))
         return client.get_collection(COLLECTION).count()
@@ -139,6 +152,7 @@ def build_hybrid_retriever(
     check_index(settings, data_dir)
     chunks = load_chunks(data_dir)
     embeddings = embeddings or make_embeddings(settings)
+    forget_open_stores()
     store = Chroma(
         collection_name=COLLECTION,
         embedding_function=embeddings,

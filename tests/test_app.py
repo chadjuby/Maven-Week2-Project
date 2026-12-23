@@ -155,3 +155,24 @@ def test_dollar_amounts_are_not_rendered_as_latex(patch):
     patch(vector=r)
     at = ask(fresh(), mode="Vector")
     assert any(r"\$5,000" in m.value for m in at.markdown)
+
+
+def test_a_failed_load_is_retried_on_the_next_rerun(monkeypatch):
+    monkeypatch.setattr("rag.config.load_settings", lambda *a, **k: SETTINGS)
+    state = {"broken": True}
+
+    def build(settings=None):
+        if state["broken"]:
+            raise IndexMissingError("No index found. Run: uv run python -m rag.ingest")
+        return runtime.Systems(
+            SETTINGS, FakeFlow(vector_result()), FakeFlow(graph_result()),
+            {"documents": 21, "chunks": 94, "nodes": 67, "edges": 129},
+        )
+
+    monkeypatch.setattr(runtime, "build_systems", build)
+    at = fresh()
+    assert any("No index found" in e.value for e in at.error)
+    state["broken"] = False  # the index was fixed outside the app
+    at.run()  # a plain rerun keeps the session
+    assert not at.error
+    assert not next(b for b in at.button if b.label == "Ask").disabled

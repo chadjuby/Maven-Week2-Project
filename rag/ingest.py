@@ -12,7 +12,7 @@ from langchain_text_splitters import MarkdownHeaderTextSplitter, RecursiveCharac
 
 from rag import graph_store
 from rag.config import ROOT, ConfigError, Settings, load_settings
-from rag.retrieval import CHUNK_FORMAT, COLLECTION, DATA_DIR, make_embeddings
+from rag.retrieval import CHUNK_FORMAT, COLLECTION, DATA_DIR, forget_open_stores, make_embeddings
 
 DOCS_DIR = ROOT / "corpus" / "docs"
 # About 4 characters per token: 500 tokens ~ 2000 characters, 50 tokens ~ 200 characters.
@@ -81,24 +81,36 @@ def build_index(
     embeddings = embeddings or make_embeddings(settings)
 
     chroma_dir = data_dir / "chroma"
-    if chroma_dir.exists():
-        shutil.rmtree(chroma_dir)
+    building_dir = data_dir / "chroma.building"
     data_dir.mkdir(parents=True, exist_ok=True)
+    # Build beside the live index and swap at the end, so a failed or interrupted rebuild
+    # leaves the previous index (and its metadata) in place.
+    shutil.rmtree(building_dir, ignore_errors=True)
+    forget_open_stores()
 
     try:
         Chroma.from_documents(
             chunks,
             embeddings,
             collection_name=COLLECTION,
-            persist_directory=str(chroma_dir),
+            persist_directory=str(building_dir),
         )
     except Exception as exc:  # network and model errors vary by backend
-        shutil.rmtree(chroma_dir, ignore_errors=True)
+        shutil.rmtree(building_dir, ignore_errors=True)
         raise IngestError(
             f"Could not embed the documents with '{settings.embed_model}' at "
             f"{settings.embed_base_url}: {type(exc).__name__}. "
-            "Check that the Ollama server is running and has the model pulled."
+            "Check that the Ollama server is running and has the model pulled. "
+            "The previous index, if there was one, was left in place."
         ) from exc
+
+    replaced_dir = data_dir / "chroma.replaced"
+    shutil.rmtree(replaced_dir, ignore_errors=True)
+    if chroma_dir.exists():
+        chroma_dir.rename(replaced_dir)
+    building_dir.rename(chroma_dir)
+    shutil.rmtree(replaced_dir, ignore_errors=True)
+    forget_open_stores()  # the folder moved; any cached connection to it is stale
 
     (data_dir / "chunks.json").write_text(
         json.dumps(
