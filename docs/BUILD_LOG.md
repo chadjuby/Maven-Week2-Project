@@ -62,3 +62,31 @@ Claude Code appends one entry per milestone (see CLAUDE.md).
 **Check by hand**
 - Live retrieval for the ADR-012 "why" question ranks `adr_012...#Decision` first. An out-of-scope question (stock price) still returns 5 unrelated passages. That is expected: refusing is the relevance check's job in milestone 4.
 - `data/` is git-ignored, so the index is not committed.
+
+## Milestone 4: both LangGraph flows and prompts
+
+**Built**
+- `uv add langgraph langchain-openai`.
+- `rag/prompts.py`: every prompt and both refusal texts (vector: "I couldn't find this in the documents."; graph: "I couldn't find this in the knowledge graph.").
+- `rag/llm.py`: `make_chat_model` (temperature 0, timeout 120 s), `call_llm`, `is_yes`, `split_citations`, `FlowError`.
+- `rag/vector_flow.py`: `VectorFlow(llm, retriever).run(question)`: retrieve, check_relevance, generate or refuse.
+- `rag/graph_flow.py`: `GraphFlow(llm, graph).run(question)`: link_entities, expand, check_relevance, generate or refuse. Entity linking drops ids not in the catalog, falls back to name and alias matching, and refuses when nothing links.
+- Both `run()` calls return the same dict: `answer`, `refused`, `citations`, `unverified_citations`, `retrieved`, `trace`, `latency`. Milestones 5 and 6 read it.
+- Tests: `tests/fakes.py` (scripted `FakeLLM`, `FakeRetriever`), `test_vector_flow.py`, `test_graph_flow.py`, `test_prompts.py`. 75 tests pass, none call a model.
+
+**What went wrong**
+- My test that keeps prompts out of flow modules flagged a docstring as a prompt. It now skips docstrings.
+
+**What changed**
+- SPEC section 11: added `rag/llm.py` to the layout.
+- Citations are checked against what was retrieved. Ones that match go in `citations`; invented ones go in `unverified_citations`, so the UI and eval can show them rather than trust them. For graph answers, document file names from the `Sources:` line count as valid citations as well as node names.
+- Relevance parsing is strict: only a reply that is exactly `yes` (ignoring case and punctuation) passes. "Yes, but..." refuses. Watch for false refusals in the first eval run.
+
+**Live check (Strata + Ollama)**
+- g1, graph: correct. It linked the March 2026 payout delay, found Kafka, and named Employer File Ingestion v2 and Reimbursement Approval Automation, with valid citations. 3.1 s.
+- g1, vector: refused, 2.4 s. Hybrid retrieval returned none of the Kafka passages (none of the 5 chunks mention Kafka, and the incident review was not retrieved), and the relevance check correctly said `no`. This is the multi-hop weakness the project measures. I did not tune anything for it.
+- "What is Copperline's stock price?": both systems refused, in 0.4 s each. The graph flow linked no entities and stopped before any relevance call.
+
+**Check by hand**
+- Read the graph answer for g1. It also added a "for context" remark after the facts; check it stays grounded in the listed facts.
+- Try a few questions of your own once milestone 5 gives you the UI.
