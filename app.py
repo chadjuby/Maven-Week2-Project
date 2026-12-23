@@ -1,6 +1,7 @@
 import streamlit as st
 
 from rag import runtime
+from rag import export, feedback
 from rag.config import ConfigError, load_settings
 from rag.viz import subgraph_figure
 
@@ -113,6 +114,12 @@ with answers_tab:
         for col, (name, out) in zip(cols, last["outputs"].items()):
             with col:
                 render_output(name, out)
+        with st.expander("Rate these answers"):
+            for name in last["outputs"]:
+                rating = st.slider(f"{name} answer", 0, 5, 3, key=f"rate_{name}")
+                if st.button(f"Save {name} rating", key=f"save_{name}"):
+                    feedback.record(last["question"], name, rating)
+                    st.success("Thanks, rating saved.")
     else:
         st.write("Ask a question to see the answers.")
 
@@ -131,3 +138,15 @@ with graph_tab:
             "Larger circles with a dark outline are the entities linked to the question."
         )
         st.plotly_chart(subgraph_figure(ret["subgraph"], ret["linked_ids"]), width="stretch")
+
+# ---------- export and import ----------
+with st.sidebar:
+    st.subheader("History")
+    export_name = st.text_input("Export file name", value="history.md")
+    if st.button("Export history"):
+        path = export.export_history(st.session_state.get("history", []), export_name)
+        st.success(f"Exported to {path}")
+    uploaded = st.file_uploader("Import a saved session", type=["pkl"])
+    if uploaded is not None:
+        st.session_state["history"] = export.import_session(uploaded.read())
+        st.success(f"Imported {len(st.session_state['history'])} questions.")
